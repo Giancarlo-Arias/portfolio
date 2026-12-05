@@ -1,8 +1,8 @@
 ---
 import { Image } from "astro:assets";
-import alpha from "../../assets/images/taller-alpha-dashboard.webp";
-import restaurants from "../../assets/images/pos-restaurantes-inventario.webp";
-import posmovi from "../../assets/images/posmovi-pos.webp";
+import alpha from "../../assets/images/taller-alpha-site.webp";
+import restaurants from "../../assets/images/pos-restaurantes-site.webp";
+import posmovi from "../../assets/images/posmovi-site.webp";
 import type { Locale } from "../../i18n/types";
 
 const locale = (Astro.currentLocale ?? "es") as Locale;
@@ -26,9 +26,9 @@ const copy = {
     contribution: "Professional work in web development",
     open: "Open website",
     projects: [
-      { name: "Taller Alpha", type: "Workshop software", description: "Orders, operations, and inventory for automotive workshops.", href: "https://talleralpha.com/", image: alpha, alt: "Public Taller Alpha dashboard" },
-      { name: "POS Restaurantes", type: "Restaurant software", description: "Connected sales, inventory, and operations for restaurants.", href: "https://posrestaurantes.com/", image: restaurants, alt: "Public POS Restaurantes web inventory" },
-      { name: "Posmovi", type: "Point of sale", description: "Payments and commercial management for different businesses.", href: "https://posmovi.com/", image: posmovi, alt: "Public Posmovi point-of-sale module" },
+      { name: "Taller Alpha", type: "Workshop software", description: "Orders, operations, and inventory for automotive workshops.", href: "https://talleralpha.com/", image: alpha, alt: "Taller Alpha website preview" },
+      { name: "POS Restaurantes", type: "Restaurant software", description: "Connected sales, inventory, and operations for restaurants.", href: "https://posrestaurantes.com/", image: restaurants, alt: "POS Restaurantes website preview" },
+      { name: "Posmovi", type: "Point of sale", description: "Payments and commercial management for different businesses.", href: "https://posmovi.com/", image: posmovi, alt: "Posmovi website preview" },
     ],
   },
 } satisfies Record<Locale, { eyebrow: string; title: string; intro: string; contribution: string; open: string; projects: { name: string; type: string; description: string; href: string; image: ImageMetadata; alt: string }[] }>;
@@ -46,21 +46,29 @@ const t = copy[locale];
       <p class="max-w-[22rem] text-sm leading-6 text-[#52645f] md:text-base">{t.intro}</p>
     </header>
 
-    <div class="grid gap-4 md:grid-cols-3">
-      {t.projects.map((project, index) => (
-        <article data-project-item class="project-card group relative min-h-[27rem] overflow-hidden bg-[var(--text-main)] md:min-h-[31rem]">
-          <Image src={project.image} alt={project.alt} widths={[480, 720, 960]} sizes="(min-width: 768px) 33vw, 100vw" format="webp" loading="lazy" class="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.045]" />
-          <div class="absolute inset-0 z-10 bg-gradient-to-t from-[#10201d] via-[#10201d]/30 to-transparent"></div>
-          <div class="absolute inset-x-0 bottom-0 z-20 p-5 text-[#f5f5ef] md:p-6">
-            <p class="mb-7 text-[.65rem] font-medium uppercase tracking-[.18em] text-[#c5d5cf]">0{index + 1} / {project.type}</p>
-            <div class="flex items-end justify-between gap-3">
-              <div>
-                <h3 class="text-2xl font-semibold tracking-[-.045em] md:text-3xl">{project.name}</h3>
-                <p class="mt-2 max-w-[18rem] text-sm leading-5 text-[#d4dfd9]">{project.description}</p>
-              </div>
-              <a href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`${t.open}: ${project.name}`} class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/45 text-xl transition-[transform,background-color,color] duration-200 hover:-translate-y-1 hover:bg-[var(--surface-page)] hover:text-[var(--text-main)] active:scale-[.94]">↗</a>
+    <div class="projects-grid">
+      {t.projects.map((project) => (
+        <article data-project-item class="project-card">
+          <a href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`${t.open}: ${project.name}`} class="project-visual">
+            <span class="project-browser" aria-hidden="true">
+              <span class="project-browser-dots"><i></i><i></i><i></i></span>
+              <span class="project-browser-address">{new URL(project.href).hostname}</span>
+              <svg class="project-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 17 17 7M8 7h9v9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </span>
+            <span class="project-preview">
+              <Image src={project.image} alt={project.alt} loading="lazy" class="project-preview-strip" />
+            </span>
+          </a>
+          <div class="project-info">
+            <p class="project-type">{project.type}</p>
+            <div class="project-heading">
+              <h3>{project.name}</h3>
+              <a href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`${t.open}: ${project.name}`} class="project-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </a>
             </div>
-            <p class="mt-5 border-t border-white/20 pt-3 text-xs text-[#d4dfd9]">{t.contribution}</p>
+            <p class="project-description">{project.description}</p>
+            <p class="project-contribution">{t.contribution}</p>
           </div>
         </article>
       ))}
@@ -74,6 +82,29 @@ const t = copy[locale];
   .projects-surface { background: transparent; }
   .projects-surface::before { content: ""; pointer-events: none; position: absolute; inset: 8% auto auto -16rem; width: 34rem; height: 24rem; border-radius: 999px; opacity: .42; background: radial-gradient(circle, rgb(210 208 255 / .64), transparent 67%); filter: blur(12px); }
   .projects-surface > div { position: relative; z-index: 1; }
-  .project-card::after { content: ""; pointer-events: none; position: absolute; inset: 0; opacity: 0; background: linear-gradient(145deg, rgb(98 94 232 / .42), transparent 46%, rgb(94 160 224 / .22)); transition: opacity .45s ease; }
-  .project-card:hover::after { opacity: 1; }
+  .projects-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.4vw, 2.5rem); }
+  .project-card { min-width: 0; }
+  .project-visual { display: block; overflow: hidden; padding: clamp(.65rem, 1.2vw, 1rem); border-radius: 1rem; background: #e8edf0; transition: background .3s ease, transform .3s ease; }
+  .project-card:nth-child(2) .project-visual { background: #eae9f4; }
+  .project-card:nth-child(3) .project-visual { background: #e4eeeb; }
+  .project-visual:hover { transform: translateY(-4px); background: #dce6e8; }
+  .project-browser { display: flex; align-items: center; gap: .65rem; height: 2.25rem; padding: 0 .7rem; border-radius: .6rem .6rem 0 0; background: #fff; color: #63727b; }
+  .project-browser-dots { display: flex; gap: .25rem; }
+  .project-browser-dots i { width: .35rem; height: .35rem; border-radius: 50%; background: #c8d1d3; }
+  .project-browser-address { flex: 1; overflow: hidden; font-size: .65rem; font-weight: 500; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+  .project-browser-icon { width: .85rem; height: .85rem; flex: none; }
+  .project-preview { display: block; position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 0 0 .6rem .6rem; background: #fff; }
+  .project-preview-strip { position: absolute; inset: 0 auto auto 0; width: 100%; height: 500%; object-fit: fill; }
+  .project-info { padding: 1.4rem .15rem 0; }
+  .project-type { color: var(--brand-strong); font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .project-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .55rem; }
+  .project-heading h3 { font-size: clamp(1.45rem, 2vw, 1.85rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.15; }
+  .project-link { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line-soft); border-radius: 50%; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+  .project-link svg { width: 1.1rem; height: 1.1rem; }
+  .project-link:hover { border-color: var(--text-main); background: var(--text-main); color: var(--surface-page); }
+  .project-visual:focus-visible, .project-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+  .project-description { max-width: 23rem; margin-top: .35rem; color: var(--text-muted); font-size: .9rem; line-height: 1.65; }
+  .project-contribution { margin-top: 1.2rem; padding-top: .85rem; border-top: 1px solid var(--line-soft); color: var(--text-muted); font-size: .75rem; }
+  @media (max-width: 767px) { .projects-grid { grid-template-columns: 1fr; gap: 2.75rem; } .project-info { padding-top: 1.1rem; } }
+  @media (prefers-reduced-motion: reduce) { .project-visual { transition: none; } }
 </style>

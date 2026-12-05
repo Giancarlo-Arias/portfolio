@@ -7,10 +7,11 @@ const es = {
   },
   navigation: { home: "Inicio", about: "Sobre mí", contact: "Contacto", whatsapp: "WhatsApp", language: "English", openMenu: "Abrir menú", closeMenu: "Cerrar menú" },
   home: {
+    cineSkip: "Saltar recorrido", cineScroll: "Desliza", cineInterface: "Interfaz", cineServices: "APIs y servicios", cineData: "Datos e infraestructura", cineConnected: "Todo conectado", cineProjects: "Ver proyectos",
     title: "Inicio",
     description: "Bienvenido a Giancarlo Arias Dev, el sitio personal de Giancarlo Arias, desarrollador de software especializado en desarrollo web. Explora mi perfil y experiencia creando soluciones eficientes y fáciles de usar.",
     heroEyebrow: "Desarrollador de software",
-    heroHeading: "Giancarlo Arias",
+    heroTagline: "Construyo software completo, de la interfaz a la base de datos.", skipIntro: "Saltar intro", heroMarqueeOne: "Software a la medida", heroMarqueeTwo: "De la idea a producción",    heroHeading: "Giancarlo Arias",
     heroIntro: "Ingeniero de Sistemas apasionado por el ciclo de vida completo del desarrollo de software, enfocado en crear soluciones robustas y escalables.",
     profileCta: "Ver perfil", whatsappCta: "WhatsApp", webDevelopment: "Desarrollo web",
     webParagraphOne: "Desarrollo soluciones web modernas con interfaces cuidadas, alto rendimiento y una implementación técnica sólida de principio a fin. Busco que cada proyecto mantenga el equilibrio entre diseño, velocidad, usabilidad y calidad.",

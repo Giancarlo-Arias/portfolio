@@ -3,7 +3,7 @@
 @theme {
   --color-ink: #16202f;
   --color-ink-soft: #566172;
-  --color-paper: #faf8f3;
+  --color-paper: #ffffff;
   --color-mist: #eef2f8;
   --color-lilac: #ecebff;
   --color-sky: #e4f0fb;
@@ -13,11 +13,16 @@
 }
 
 :root {
-  --surface-page: #faf8f3;
-  --surface-hero: #eef2f8;
-  --surface-work: #faf8f3;
-  --surface-profile: #faf8f3;
-  --surface-footer: #faf8f3;
+  --abrigo: #2f7a68;
+  --abrigo-claro: #8fd9bd;
+  --abrigo-oscuro: #0f2b24;
+  --abrigo-profundo: #0a1f1a;
+  --abrigo-crema: #eef1ef;
+  --surface-page: #ffffff;
+  --surface-hero: #f5f7fb;
+  --surface-work: #ffffff;
+  --surface-profile: #ffffff;
+  --surface-footer: #ffffff;
   --text-main: #16202f;
   --text-muted: #566172;
   --line-soft: rgb(22 32 47 / 13%);
@@ -28,4 +33,4 @@
   --glow-sky: #cfe5fb;
 }
 
-html { background: var(--surface-page); }
+html { background: var(--surface-page); scrollbar-gutter: stable; }

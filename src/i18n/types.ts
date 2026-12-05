@@ -6,8 +6,9 @@ export interface Messages {
   site: { name: string; description: string };
   navigation: { home: string; about: string; contact: string; whatsapp: string; language: string; openMenu: string; closeMenu: string };
   home: {
+    cineSkip: string; cineScroll: string; cineInterface: string; cineServices: string; cineData: string; cineConnected: string; cineProjects: string;
     title: string; description: string; heroEyebrow: string; heroHeading: string;
-    heroIntro: string; profileCta: string; whatsappCta: string; webDevelopment: string;
+    heroIntro: string; heroTagline: string; skipIntro: string; heroMarqueeOne: string; heroMarqueeTwo: string; profileCta: string; whatsappCta: string; webDevelopment: string;
     webParagraphOne: string; webParagraphTwo: string; profilePhotoAlt: string;
     onlineStatus: string; contactMe: string; aboutEyebrow: string; aboutHeading: string;
     aboutSummary: string; aboutParagraphOne: string; aboutParagraphTwo: string;

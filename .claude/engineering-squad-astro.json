@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "language": "Español",
+  "execution": {
+    "mode": "hybrid",
+    "implementationModel": "gpt-6.1-terra",
+    "implementationEffort": "high",
+    "researchModel": "gpt-6-luna",
+    "researchEffort": "low",
+    "auditEffort": "medium",
+    "maxRepairRounds": 1
+  },
+  "baseBranch": "master",
+  "components": [
+    {
+      "name": "web",
+      "path": ".",
+      "stack": "astro",
+      "agent": "engineering-squad-astro:astro-engineer",
+      "packageManager": "pnpm",
+      "packageManagerVersion": "12.16.1",
+      "lockfile": "pnpm-lock.yaml",
+      "nodeVersion": "24",
+      "setupPath": ".",
+      "setup": "pnpm install --frozen-lockfile",
+      "checks": [
+        {
+          "name": "check",
+          "run": "pnpm run check"
+        },
+        {
+          "name": "build",
+          "run": "pnpm run build"
+        }
+      ],
+      "format": [],
+      "lint": [],
+      "start": {
+        "run": "pnpm run dev",
+        "port": 4321,
+        "health": "http://localhost:4321/"
+      },
+      "nodeVersionFile": ".nvmrc"
+    }
+  ],
+  "forbidden": [],
+  "protectedPaths": [
+    ".env"
+  ],
+  "stopCheck": true,
+  "builtinPatterns": true,
+  "subagentBuild": false,
+  "dependencies": {
+    "denied": [],
+    "review": []
+  }
+}

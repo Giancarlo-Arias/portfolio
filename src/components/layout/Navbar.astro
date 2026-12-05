@@ -1,5 +1,11 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { Image } from "astro:assets";
+import portrait from "../../assets/images/profile/giancarlo-saco-abierto.png";
+import helmet from "../../assets/images/profile/giancarlo-casco-negro.webp";
+import tallerImage from "../../assets/images/taller-alpha-site.webp";
+import posImage from "../../assets/images/pos-restaurantes-site.webp";
+import posmoviImage from "../../assets/images/posmovi-site.webp";
 import { getMessages } from "../../i18n";
 import type { Locale, PageId } from "../../i18n/types";
 
@@ -9,213 +15,334 @@ interface Props {
   page: PageId;
 }
 
-const { currentPath = "/", locale = "es", page } = Astro.props as Props;
+const { currentPath = "/", locale = "es" } = Astro.props as Props;
 const t = getMessages(locale);
 
 const homeUrl = getRelativeLocaleUrl(locale);
 const contactRoute = locale === "es" ? "contacto" : "contact";
 const contactUrl = getRelativeLocaleUrl(locale, contactRoute);
+const sinBarra = (ruta: string) => ruta.replace(/\/+$/, "") || "/";
 const isActive = (href: string) => {
-  if (href === homeUrl) return currentPath === homeUrl;
-  return currentPath.startsWith(href);
+  if (href === homeUrl) return sinBarra(currentPath) === sinBarra(homeUrl);
+  return sinBarra(currentPath).startsWith(sinBarra(href));
 };
+
+const projects = [tallerImage, posImage, posmoviImage];
 
 const links = [
   { id: "home", href: homeUrl, label: t.navigation.home },
-  { id: "about", href: `${homeUrl}#about`, label: t.navigation.about, active: page === "home" },
+  { id: "about", href: `${homeUrl}#about`, label: t.navigation.about, active: false },
   { id: "contact", href: contactUrl, label: t.navigation.contact },
 ];
+// El relieve se calcula una vez durante el renderizado, sin trabajo en el navegador.
+const hash = (x: number, y: number) => {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+const smooth = (n: number) => n * n * (3 - 2 * n);
+const noise = (x: number, y: number) => {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = smooth(x - ix), fy = smooth(y - iy);
+  const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+  return mix(mix(hash(ix, iy), hash(ix + 1, iy), fx), mix(hash(ix, iy + 1), hash(ix + 1, iy + 1), fx), fy);
+};
+const contourPath = (() => {
+  const cell = 15, columns = 97, rows = 61;
+  const field = Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_, x) =>
+    noise(x * cell / 260, y * cell / 260) * .8 + noise(x * cell / 110 + 20, y * cell / 110 + 20) * .2));
+  const segments: string[] = [];
+  for (const level of [.25, .32, .39, .46, .53, .60, .67, .74]) {
+    for (let y = 0; y < rows - 1; y++) for (let x = 0; x < columns - 1; x++) {
+      const a = field[y][x], b = field[y][x + 1], c = field[y + 1][x + 1], d = field[y + 1][x];
+      const points: [number, number][] = [];
+      if ((a > level) !== (b > level)) points.push([(x + (level - a) / (b - a)) * cell, y * cell]);
+      if ((b > level) !== (c > level)) points.push([(x + 1) * cell, (y + (level - b) / (c - b)) * cell]);
+      if ((d > level) !== (c > level)) points.push([(x + (level - d) / (c - d)) * cell, (y + 1) * cell]);
+      if ((a > level) !== (d > level)) points.push([x * cell, (y + (level - a) / (d - a)) * cell]);
+      for (let i = 0; i + 1 < points.length; i += 2) {
+        segments.push(`M${points[i][0].toFixed(1)} ${points[i][1].toFixed(1)}L${points[i + 1][0].toFixed(1)} ${points[i + 1][1].toFixed(1)}`);
+      }
+    }
+  }
+  return segments.join('');
+})();
+const characters = (label: string) => Array.from(label);
+
 ---
 
 <header data-site-nav data-open-menu-label={t.navigation.openMenu} data-close-menu-label={t.navigation.closeMenu} class="fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)]">
-  <nav class="site-nav-bar relative z-10 h-12 w-full">
-    <div class="relative mx-auto flex h-full w-full max-w-[64rem] items-center px-5 xl:px-0">
-
-    <div class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 xl:flex">
-      <span class="inline-flex h-8 w-8 items-center justify-center text-[#1d1d1f]/80" aria-hidden="true">
-        <svg class="h-[1.1rem] w-[1.1rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      </span>
-      <a href={homeUrl} class:list={["py-1 text-sm transition-colors", isActive(homeUrl) ? "text-[#1d1d1f]" : "text-[#6e6e73] hover:text-[#1d1d1f]"]}>{t.navigation.home}</a>
-      <a href={`${homeUrl}#about`} class:list={["py-1 text-sm transition-colors", page === "home" ? "text-[#1d1d1f]" : "text-[#6e6e73] hover:text-[#1d1d1f]"]}>{t.navigation.about}</a>
-      <a href={contactUrl} class:list={["py-1 text-sm transition-colors", isActive(contactUrl) ? "text-[#1d1d1f]" : "text-[#6e6e73] hover:text-[#1d1d1f]"]}>{t.navigation.contact}</a>
-      <a
-        href="https://wa.me/50660058595"
-        target="_blank"
-        rel="noreferrer"
-        class="group inline-flex min-h-10 items-center gap-2 px-2 py-2 text-sm font-semibold text-[#128C7E] transition-[transform,color] duration-200 hover:-translate-y-0.5 hover:text-[#0d7569] active:scale-[.97]"
-      >
-      <svg class="h-[1.05rem] w-[1.05rem] shrink-0 transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M19.05 4.91A9.82 9.82 0 0 0 12.03 2C6.62 2 2.2 6.4 2.2 11.82c0 1.73.45 3.42 1.3 4.9L2 22l5.44-1.42a9.82 9.82 0 0 0 4.58 1.16h.01c5.41 0 9.82-4.4 9.82-9.82A9.75 9.75 0 0 0 19.05 4.91Zm-7.02 15.18h-.01a8.1 8.1 0 0 1-4.12-1.12l-.3-.18-3.23.84.86-3.15-.2-.32a8.14 8.14 0 0 1-1.25-4.33c0-4.49 3.67-8.15 8.17-8.15 2.18 0 4.22.84 5.76 2.39a8.08 8.08 0 0 1 2.38 5.77c0 4.49-3.67 8.15-8.16 8.15Zm4.47-6.11c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.23-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.03-.38-1.95-1.21-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.31-.02-.43-.06-.12-.54-1.3-.74-1.78-.2-.48-.4-.41-.54-.42h-.46c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2 0 1.18.86 2.33.98 2.49.12.16 1.7 2.6 4.12 3.65.58.25 1.03.4 1.38.51.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" />
+  <nav class="site-nav-bar relative z-10 w-full">
+    <div class="site-nav-row">
+      <a href={homeUrl} class="marca" aria-label={`Giancarlo Arias, ${t.navigation.home}`}>
+        <span class="marca-nombre">Giancarlo</span>
+        <span class="marca-apellido">Arias</span>
+      </a>
+      <svg class="marca-monograma" viewBox="0 0 196 140" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M22 0H90V42H60V30H32V110H60V86H48V62H90V140H22L0 118V22ZM118 0H174L196 22V140H162V104H130V140H96V22ZM130 30V74H162V30Z" />
       </svg>
-      {t.navigation.whatsapp}
-      </a>
-    </div>
-
-    <div class="flex w-full items-center xl:hidden">
-      <a href={homeUrl} aria-label={t.navigation.home} class="mobile-home inline-flex h-11 w-11 items-center justify-center text-[#1d1d1f]/80 transition-colors hover:text-[#1d1d1f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1d1f]">
-        <svg class="h-[1.1rem] w-[1.1rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      </a>
-      <button data-nav-toggle type="button" aria-expanded="false" aria-controls="mobile-navigation" aria-label={t.navigation.openMenu} class="menu-toggle ml-auto inline-flex min-h-11 min-w-11 items-center justify-center text-[#1d1d1f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d1d1f]">
-        <span class="sr-only">{t.navigation.openMenu}</span>
-        <span class="menu-toggle-line menu-toggle-line-top" aria-hidden="true"></span>
-        <span class="menu-toggle-line menu-toggle-line-bottom" aria-hidden="true"></span>
-      </button>
-    </div>
+      <div class="marca-acciones">
+        <a href="https://wa.me/50660058595" target="_blank" rel="noreferrer" class="marca-cta" aria-label={t.navigation.whatsapp}>
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.05 4.91A9.82 9.82 0 0 0 12.03 2C6.62 2 2.2 6.4 2.2 11.82c0 1.73.45 3.42 1.3 4.9L2 22l5.44-1.42a9.82 9.82 0 0 0 4.58 1.16h.01c5.41 0 9.82-4.4 9.82-9.82A9.75 9.75 0 0 0 19.05 4.91Zm-7.02 15.18h-.01a8.1 8.1 0 0 1-4.12-1.12l-.3-.18-3.23.84.86-3.15-.2-.32a8.14 8.14 0 0 1-1.25-4.33c0-4.49 3.67-8.15 8.17-8.15 2.18 0 4.22.84 5.76 2.39a8.08 8.08 0 0 1 2.38 5.77c0 4.49-3.67 8.15-8.16 8.15Zm4.47-6.11c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.23-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.03-.38-1.95-1.21-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.31-.02-.43-.06-.12-.54-1.3-.74-1.78-.2-.48-.4-.41-.54-.42h-.46c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2 0 1.18.86 2.33.98 2.49.12.16 1.7 2.6 4.12 3.65.58.25 1.03.4 1.38.51.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" /></svg>
+          <span class="rolling-label" aria-hidden="true">{characters(t.navigation.whatsapp).map((char, index) => <span class="letter-mask" style={`--letter: ${index}`}><span class="letter-track"><span>{char}</span><span>{char}</span></span></span>)}</span>
+        </a>
+        <button data-nav-toggle type="button" aria-expanded="false" aria-controls="mobile-navigation" aria-label={t.navigation.openMenu} class="menu-toggle">
+          <span class="menu-toggle-line menu-toggle-line-top" aria-hidden="true"></span>
+          <span class="menu-toggle-line menu-toggle-line-bottom" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   </nav>
 
-  <div id="mobile-navigation" data-nav-panel hidden aria-hidden="true" class="site-nav-panel fixed inset-0 z-0 overflow-y-auto text-[#1d1d1f] xl:hidden">
-    <div class="mx-auto flex min-h-dvh w-full max-w-[64rem] flex-col px-5 pb-7 pt-[calc(env(safe-area-inset-top)+3rem)] xl:px-0">
-      <nav aria-label={t.navigation.openMenu} class="mt-7 grid sm:mt-8">
-        {links.map((link) => {
-          const active = "active" in link ? link.active : isActive(link.href);
-
-          return (
-            <a data-nav-link href={link.href} class:list={["group flex min-h-16 items-center gap-3 border-b border-black/8 text-[clamp(1.85rem,7vw,3.25rem)] font-semibold leading-none tracking-[-.055em] transition-colors", active ? "text-[#1d1d1f]" : "text-[#6e6e73] hover:text-[#1d1d1f]"]}>
-              {link.id === "about" && (
-                <svg class="h-7 w-7 shrink-0 stroke-current stroke-[1.7] opacity-75 transition-opacity group-hover:opacity-100" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="8" r="3.25" />
-                  <path d="M5 20c.75-3.45 3.15-5.25 7-5.25S18.25 16.55 19 20" stroke-linecap="round" />
-                </svg>
-              )}
-              {link.id === "contact" && (
-                <svg class="h-7 w-7 shrink-0 stroke-current stroke-[1.7] opacity-75 transition-opacity group-hover:opacity-100" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <rect x="3.75" y="5.75" width="16.5" height="12.5" rx="2" />
-                  <path d="m4.5 7 6.03 4.34a2.5 2.5 0 0 0 2.94 0L19.5 7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              )}
-              <span>{link.label}</span>
-            </a>
-          );
-        })}
-      </nav>
-
-      <a data-nav-link href="https://wa.me/50660058595" target="_blank" rel="noreferrer" class="group flex min-h-16 items-center gap-3 border-b border-black/8 text-[clamp(1.85rem,7vw,3.25rem)] font-semibold leading-none tracking-[-.055em] text-[#128C7E] transition-colors hover:text-[#0d7569]">
-        <svg class="h-7 w-7 shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.05 4.91A9.82 9.82 0 0 0 12.03 2C6.62 2 2.2 6.4 2.2 11.82c0 1.73.45 3.42 1.3 4.9L2 22l5.44-1.42a9.82 9.82 0 0 0 4.58 1.16h.01c5.41 0 9.82-4.4 9.82-9.82A9.75 9.75 0 0 0 19.05 4.91Zm-7.02 15.18h-.01a8.1 8.1 0 0 1-4.12-1.12l-.3-.18-3.23.84.86-3.15-.2-.32a8.14 8.14 0 0 1-1.25-4.33c0-4.49 3.67-8.15 8.17-8.15 2.18 0 4.22.84 5.76 2.39a8.08 8.08 0 0 1 2.38 5.77c0 4.49-3.67 8.15-8.16 8.15Zm4.47-6.11c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.23-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.03-.38-1.95-1.21-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.31-.02-.43-.06-.12-.54-1.3-.74-1.78-.2-.48-.4-.41-.54-.42h-.46c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2 0 1.18.86 2.33.98 2.49.12.16 1.7 2.6 4.12 3.65.58.25 1.03.4 1.38.51.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" /></svg>
-        {t.navigation.whatsapp}
-      </a>
+  <div id="mobile-navigation" data-nav-panel hidden inert aria-hidden="true" class="site-nav-panel fixed inset-0 z-0">
+    <svg class="menu-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d={contourPath} fill="none" stroke="currentColor" stroke-width="1" />
+    </svg>
+    <div class="menu-layout">
+      <div class="menu-gallery" aria-hidden="true">
+        <div class="menu-image menu-portrait" data-image-index="0" style="--i: 0">
+          <Image src={portrait} alt="" width={720} loading="lazy" />
+          <Image src={helmet} alt="" width={720} loading="lazy" class="menu-helmet" />
+        </div>
+        {projects.map((image, index) => <div class="menu-image" data-image-index={index + 1} style={`--i: ${index + 1}`}><Image src={image} alt="" width={720} loading="lazy" /></div>)}
+      </div>
+      <div class="menu-content">
+        <nav aria-label={t.navigation.openMenu} class="menu-links">
+          {links.map((link, index) => {
+            const active = "active" in link ? link.active : isActive(link.href);
+            return <a data-nav-link data-image-target={index} href={link.href} aria-label={link.label} aria-current={active && link.id !== "about" ? "page" : undefined} class:list={["menu-link", { "is-active": active }]} style={`--i: ${index}`}>
+              <span class="menu-link-reveal rolling-label" aria-hidden="true">{characters(link.label).map((char, charIndex) => char === " " ? <span class="letter-space">&nbsp;</span> : <span class="letter-mask" style={`--letter: ${charIndex}`}><span class="letter-track"><span>{char}</span><span>{char}</span></span></span>)}</span>
+              {active && <svg class="active-wave" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9C50 9 80 6 110 11S175 17 200 10S260 7 300 9" pathLength="1" fill="none" stroke="#8fd9bd" stroke-width="4" vector-effect="non-scaling-stroke" /></svg>}
+            </a>;
+          })}
+        </nav>
+        <div class="menu-footer"><a data-nav-link href="https://wa.me/50660058595" target="_blank" rel="noreferrer" aria-label={t.navigation.whatsapp}><span class="rolling-label" aria-hidden="true">{characters(t.navigation.whatsapp).map((char, index) => <span class="letter-mask" style={`--letter: ${index}`}><span class="letter-track"><span>{char}</span><span>{char}</span></span></span>)}</span></a><span>Giancarlo Arias</span></div>
+      </div>
     </div>
   </div>
+  <noscript><nav class="menu-noscript" aria-label={t.navigation.openMenu}>{links.map((link) => <a href={link.href}>{link.label}</a>)}</nav><style>.menu-toggle { display: none !important; }</style></noscript>
 </header>
 
 <script>
   const initNavigation = () => {
-    const header = document.querySelector("[data-site-nav]");
-    if (!header || header.dataset.navigationReady === "true") return;
-
+    const header = document.querySelector<HTMLElement>("[data-site-nav]");
+    const toggle = header?.querySelector<HTMLButtonElement>("[data-nav-toggle]");
+    const panel = header?.querySelector<HTMLElement>("[data-nav-panel]");
+    if (!header || !toggle || !panel || header.dataset.navigationReady) return;
     header.dataset.navigationReady = "true";
-    const toggle = header.querySelector("[data-nav-toggle]");
-    const panel = header.querySelector("[data-nav-panel]");
-    const openMenuLabel = header.dataset.openMenuLabel || "Open menu";
-    const closeMenuLabel = header.dataset.closeMenuLabel || "Close menu";
 
-    if (!toggle || !panel) return;
-
-    let closeTimer: number | undefined;
-
-    const closeMenu = () => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    let closeTimer = 0;
+    let openFrame = 0;
+    let previousOverflow = "";
+    let locked = false;
+    const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const gallery = panel.querySelector<HTMLElement>(".menu-gallery");
+    let motionFrame = 0, motionTarget = 0, motionCurrent = 0;
+    const stopMotion = () => {
+      cancelAnimationFrame(motionFrame);
+      motionFrame = 0; motionTarget = 0; motionCurrent = 0;
+      gallery?.style.removeProperty("--gallery-shift");
+    };
+    const animateGallery = () => {
+      motionCurrent += (motionTarget - motionCurrent) * .12;
+      gallery?.style.setProperty("--gallery-shift", `${motionCurrent.toFixed(2)}px`);
+      if (Math.abs(motionTarget - motionCurrent) > .05) motionFrame = requestAnimationFrame(animateGallery);
+      else motionFrame = 0;
+    };
+    panel.addEventListener("pointermove", (event) => {
+      if (!finePointer.matches || reducedMotion.matches || toggle.getAttribute("aria-expanded") !== "true") return;
+      motionTarget = (event.clientY / Math.max(window.innerHeight, 1) * 2 - 1) * 14;
+      if (!motionFrame) motionFrame = requestAnimationFrame(animateGallery);
+    }, { signal });
+    reducedMotion.addEventListener("change", () => { if (reducedMotion.matches) stopMotion(); }, { signal });
+    finePointer.addEventListener("change", () => { if (!finePointer.matches) stopMotion(); }, { signal });
+    const selectImage = (target: EventTarget | null) => {
+      const link = target instanceof Element ? target.closest<HTMLElement>("[data-image-target]") : null;
+      if (link) gallery?.setAttribute("data-highlight", link.dataset.imageTarget || "0");
+    };
+    panel.addEventListener("pointerover", (event) => { if (finePointer.matches) selectImage(event.target); }, { signal });
+    panel.addEventListener("pointerout", (event) => {
+      const link = (event.target as Element).closest("[data-image-target]");
+      if (link && !(event.relatedTarget instanceof Node && link.contains(event.relatedTarget))) gallery?.removeAttribute("data-highlight");
+    }, { signal });
+    panel.addEventListener("focusin", (event) => selectImage(event.target), { signal });
+    panel.addEventListener("focusout", () => gallery?.removeAttribute("data-highlight"), { signal });
+    // Mientras el menú está abierto, el resto de la página queda inerte.
+    const isolated = new Map<HTMLElement, boolean>();
+    const isolatePage = () => {
+      for (let node: HTMLElement = header; node !== document.body && node.parentElement; node = node.parentElement) {
+        for (const sibling of Array.from(node.parentElement.children)) {
+          if (sibling === node || !(sibling instanceof HTMLElement)) continue;
+          isolated.set(sibling, sibling.inert);
+          sibling.inert = true;
+        }
+      }
+    };
+    const restoreScroll = () => {
+      isolated.forEach((value, element) => { element.inert = value; });
+      isolated.clear();
+      if (!locked) return;
+      document.body.style.overflow = previousOverflow;
+      locked = false;
+    };
+    const closeMenu = (returnFocus = true) => {
+      if (toggle.getAttribute("aria-expanded") !== "true") return;
+      cancelAnimationFrame(openFrame);
+      stopMotion();
+      gallery?.removeAttribute("data-highlight");
       panel.removeAttribute("data-open");
       header.removeAttribute("data-menu-open");
-      panel.setAttribute("aria-hidden", "true");
       toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", openMenuLabel);
-      document.body.classList.remove("overflow-hidden");
-      window.clearTimeout(closeTimer);
-      closeTimer = window.setTimeout(() => {
-        if (toggle.getAttribute("aria-expanded") === "false") panel.hidden = true;
-      }, 280);
+      toggle.setAttribute("aria-label", header.dataset.openMenuLabel || "");
+      if (returnFocus) toggle.focus();
+      panel.inert = true;
+      panel.setAttribute("aria-hidden", "true");
+      restoreScroll();
+      clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => { panel.hidden = true; }, 400);
     };
-
     toggle.addEventListener("click", () => {
-      const isOpen = toggle.getAttribute("aria-expanded") === "true";
-      if (isOpen) {
-        closeMenu();
-        return;
-      }
-      window.clearTimeout(closeTimer);
+      if (toggle.getAttribute("aria-expanded") === "true") { closeMenu(); return; }
+      clearTimeout(closeTimer);
       panel.hidden = false;
+      panel.inert = false;
       panel.setAttribute("aria-hidden", "false");
       toggle.setAttribute("aria-expanded", "true");
-      toggle.setAttribute("aria-label", closeMenuLabel);
+      toggle.setAttribute("aria-label", header.dataset.closeMenuLabel || "");
       header.setAttribute("data-menu-open", "true");
-      document.body.classList.add("overflow-hidden");
-      window.requestAnimationFrame(() => panel.setAttribute("data-open", "true"));
-    });
-
-    panel.querySelectorAll("[data-nav-link]").forEach((link) => link.addEventListener("click", closeMenu));
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      locked = true;
+      isolatePage();
+      // Forzar el estado inicial también permite invertir una salida en curso.
+      panel.getBoundingClientRect();
+      openFrame = requestAnimationFrame(() => panel.setAttribute("data-open", "true"));
+      panel.querySelector<HTMLElement>("[data-nav-link]")?.focus();
+    }, { signal });
+    panel.addEventListener("click", (event) => {
+      if ((event.target as Element).closest("[data-nav-link]")) closeMenu();
+    }, { signal });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
-    });
+      if (toggle.getAttribute("aria-expanded") !== "true") return;
+      if (event.key === "Escape") { event.preventDefault(); closeMenu(); return; }
+      if (event.key !== "Tab") return;
+      const focusable = [toggle, ...panel.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")];
+      const index = focusable.indexOf(document.activeElement as HTMLElement);
+      if (event.shiftKey && index <= 0) { event.preventDefault(); focusable[focusable.length - 1]?.focus(); }
+      else if (!event.shiftKey && (index === -1 || index === focusable.length - 1)) { event.preventDefault(); focusable[0]?.focus(); }
+    }, { signal });
+    const markScroll = () => header.toggleAttribute("data-scrolled", window.scrollY > 24);
+    window.addEventListener("scroll", markScroll, { passive: true, signal });
+    markScroll();
+    document.addEventListener("astro:before-swap", () => {
+      clearTimeout(closeTimer);
+      cancelAnimationFrame(openFrame);
+      restoreScroll();
+      stopMotion();
+      controller.abort();
+    }, { once: true, signal });
   };
-
   initNavigation();
   document.addEventListener("astro:page-load", initNavigation);
 </script>
 
 <style>
-  .site-nav-bar {
-    background: rgb(255 255 255 / 78%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-    transition: background-color 220ms ease;
+  .site-nav-bar { background: transparent; }
+  [data-site-nav][data-scrolled] .site-nav-bar { background: rgb(255 255 255 / 80%); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  :global(html[data-tono="oscuro"]) [data-site-nav]:not([data-menu-open]) .site-nav-bar,
+  :global(html[data-tono="claro"]) [data-site-nav]:not([data-menu-open]) .site-nav-bar,
+  [data-site-nav][data-menu-open] .site-nav-bar { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .site-nav-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4.5rem; padding: 0 1rem; color: var(--abrigo-profundo); }
+  :global(html[data-tono="oscuro"]) [data-site-nav]:not([data-menu-open]) .site-nav-row, [data-site-nav][data-menu-open] .site-nav-row { color: var(--abrigo-crema); }
+  @media (min-width: 768px) { .site-nav-row { height: 5.25rem; padding: 0 1.75rem; } }
+  .marca { display: grid; min-height: 44px; align-content: center; line-height: .86; text-transform: uppercase; transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+  .marca-nombre { font-family: "Bodoni MT", Didot, "Bodoni 72", "Playfair Display", Georgia, serif; font-size: clamp(1.3rem, 2.3vw, 2rem); font-weight: 400; letter-spacing: -.025em; }
+  .marca-apellido { font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-size: clamp(1.45rem, 2.55vw, 2.22rem); font-weight: 900; letter-spacing: -.055em; }
+  .marca-monograma { position: absolute; left: 50%; top: 50%; width: 2.25rem; transform: translate(-50%, -50%) skewX(-12deg); pointer-events: none; transition: opacity 200ms cubic-bezier(.23,1,.32,1); }
+  @media (max-width: 519px) { .marca-monograma { display: none; } }
+  :global(html[data-tono="oscuro"]) [data-site-nav]:not([data-menu-open]) .marca-monograma { opacity: 0; }
+  .marca-acciones { display: flex; align-items: center; gap: .5rem; }
+  .marca-cta, .menu-toggle { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border-radius: 8px; transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+  .marca-cta { gap: .45rem; padding: 0 .8rem; color: #f4f7f5; background: #2f7a68; font-family: "Bahnschrift", "Roboto Condensed", "Arial Narrow", system-ui; font-stretch: condensed; font-size: .75rem; font-weight: 700; letter-spacing: .01em; text-transform: uppercase; }
+  .marca-cta svg { width: 15px; height: 15px; }
+  :global(html[data-tono="oscuro"]) .marca-cta, [data-menu-open] .marca-cta { color: #0a1f1a; background: #8fd9bd; }
+  @media (max-width: 439px) { .marca-cta { width: 44px; padding: 0; } .marca-cta .rolling-label { display: none; } }
+  .menu-toggle { width: 44px; border: 1.5px solid currentColor; color: inherit; background: transparent; cursor: pointer; }
+  /* Con el menú abierto el botón de cerrar se rellena para que se vea de inmediato. */
+  .menu-toggle[aria-expanded="true"] { color: #0a1f1a; border-color: #8fd9bd; background: #8fd9bd; }
+  .menu-toggle-line { position: absolute; left: 11px; top: 50%; width: 20px; height: 2px; border-radius: 99px; background: currentColor; transform-origin: left center; transition: transform 300ms cubic-bezier(.23,1,.32,1); }
+  .menu-toggle-line-top { transform: translateY(-4px); }
+  .menu-toggle-line-bottom { transform: translateY(4px) scaleX(.7); }
+  .menu-toggle[aria-expanded="true"] .menu-toggle-line-top { transform: translate(3px, -7px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] .menu-toggle-line-bottom { transform: translate(3px, 7px) rotate(-45deg); }
+  .site-nav-panel { overflow-y: auto; background: #13271f; color: #f4f7f5; clip-path: ellipse(100% 0% at 50% 0%); transition: clip-path 400ms cubic-bezier(.23,1,.32,1); }
+  .site-nav-panel[data-open] { clip-path: ellipse(150% 150% at 50% 0%); transition-duration: 600ms; }
+  .site-nav-panel[hidden] { display: none; }
+  .menu-contours { position: absolute; inset: 0; width: 100%; height: 100%; color: #b9c9c2; opacity: .1; pointer-events: none; }
+  .menu-layout { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 100%; gap: 5vw; padding: calc(env(safe-area-inset-top) + 5.5rem) 6vw max(1rem, env(safe-area-inset-bottom)); }
+  .menu-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; width: 100%; max-width: min(35rem, 62svh); justify-self: center; }
+  .menu-image { position: relative; overflow: hidden; aspect-ratio: 23 / 25; background: #2f7a68; transform: translateY(var(--gallery-shift, 0px)); }
+  .menu-image:nth-child(even) { transform: translateY(calc(-1.5rem - var(--gallery-shift, 0px))); }
+  .menu-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: top; filter: grayscale(1); transition: filter 450ms cubic-bezier(.23,1,.32,1); }
+  .menu-portrait img { transform: scale(1.7); transform-origin: 47% 16%; }
+  .menu-image::after { content: ""; position: absolute; inset: 0; background: #2f7a68; opacity: .35; pointer-events: none; transition: opacity 450ms cubic-bezier(.23,1,.32,1); }
+  .menu-gallery[data-highlight="0"] .menu-image:nth-child(1) img, .menu-gallery[data-highlight="1"] .menu-image:nth-child(2) img, .menu-gallery[data-highlight="2"] .menu-image:nth-child(3) img { filter: none; }
+  .menu-gallery[data-highlight="0"] .menu-image:nth-child(1)::after, .menu-gallery[data-highlight="1"] .menu-image:nth-child(2)::after, .menu-gallery[data-highlight="2"] .menu-image:nth-child(3)::after { opacity: 0; }
+  .menu-content { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+  .menu-links { display: grid; justify-items: center; width: 100%; }
+  .menu-link { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; color: #f4f7f5; font-family: "Bahnschrift", "Arial Narrow", "Arial Black", sans-serif; font-stretch: condensed; font-size: clamp(2.6rem, 4.6vw, 4.6rem); font-weight: 900; line-height: .95; letter-spacing: -.035em; text-align: center; text-transform: uppercase; transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+  .rolling-label { display: inline-flex; white-space: nowrap; }
+  .letter-mask { display: inline-block; height: 1.12em; overflow: hidden; }
+  .letter-track { display: block; transition: transform 420ms cubic-bezier(.65,0,.35,1); transition-delay: calc(var(--letter) * 22ms); }
+  .letter-track > span { display: block; height: 1.12em; line-height: 1; padding-top: .06em; }
+  .letter-space { white-space: pre; }
+  /* Aire sobre las mayúsculas para que la tilde no se corte ni asome la de la copia. */
+  .menu-link .letter-mask { height: 1.32em; margin-block: -.18em; overflow: visible; clip-path: inset(.05em -.14em .16em -.14em); }
+  .menu-link .letter-track > span { height: 1.32em; padding-top: .24em; }
+  .menu-link .letter-track { transition-duration: 450ms; transition-delay: calc(var(--letter) * 25ms); }
+  .menu-link-reveal { transform: translateY(105%); opacity: 0; transition: transform 500ms cubic-bezier(.23,1,.32,1), opacity 500ms cubic-bezier(.23,1,.32,1); }
+  [data-open] .menu-link-reveal { transform: translateY(0); opacity: 1; transition-delay: calc(100ms + var(--i) * 60ms); }
+  .menu-link.is-active { color: #b9c9c2; }
+  .active-wave { position: absolute; top: 40%; left: -4%; width: 108%; height: .3em; overflow: visible; pointer-events: none; }
+  .active-wave path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  [data-open] .active-wave path { animation: draw-wave 700ms cubic-bezier(.23,1,.32,1) 250ms forwards; }
+  @keyframes draw-wave { to { stroke-dashoffset: 0; } }
+  .menu-footer { display: flex; align-items: center; justify-content: center; gap: 2rem; margin-top: 2rem; font-family: "Bahnschrift", "Roboto Condensed", "Arial Narrow", system-ui; font-stretch: condensed; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: 0; transition: opacity 400ms cubic-bezier(.23,1,.32,1); }
+  .menu-footer a { display: inline-flex; align-items: center; min-height: 44px; transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+  [data-open] .menu-footer { opacity: 1; transition-delay: 300ms; }
+  .marca:active, .marca-cta:active, .menu-toggle:active, .menu-link:active, .menu-footer a:active, .menu-noscript a:active { transform: scale(.97); }
+  .marca:focus-visible, .marca-cta:focus-visible, .menu-toggle:focus-visible, .menu-link:focus-visible, .menu-footer a:focus-visible, .menu-noscript a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  .marca-cta:focus-visible .letter-track, .menu-link:focus-visible .letter-track, .menu-footer a:focus-visible .letter-track { transform: translateY(-50%); }
+  .menu-link:focus-visible { color: #8fd9bd; }
+  .menu-toggle:not([aria-expanded="true"]):focus-visible .menu-toggle-line-top { transform: translateY(-4px) scaleX(.7); }
+  .menu-toggle:not([aria-expanded="true"]):focus-visible .menu-toggle-line-bottom { transform: translateY(4px); }
+  .menu-noscript { display: flex; flex-wrap: wrap; gap: 1rem; padding: .5rem 1rem; background: var(--abrigo-oscuro); color: var(--abrigo-crema); }
+  .menu-noscript a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (hover: hover) and (pointer: fine) {
+    .marca-cta:hover .letter-track, .menu-link:hover .letter-track, .menu-footer a:hover .letter-track { transform: translateY(-50%); }
+    .menu-link:hover { color: #8fd9bd; }
+    .menu-toggle:not([aria-expanded="true"]):hover .menu-toggle-line-top { transform: translateY(-4px) scaleX(.7); }
+    .menu-toggle:not([aria-expanded="true"]):hover .menu-toggle-line-bottom { transform: translateY(4px); }
+    .menu-image:hover img { filter: none !important; }
+    .menu-image:hover::after { opacity: 0 !important; }
   }
-  .site-nav-panel {
-    background: #fff;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 220ms ease;
-  }
-  .site-nav-panel[data-open="true"] {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  [data-site-nav][data-menu-open="true"] .site-nav-bar {
-    background: #fff;
-  }
-  .menu-toggle {
-    position: relative;
-  }
-  .menu-toggle-line {
-    position: absolute;
-    width: 1.25rem;
-    height: 2px;
-    border-radius: 99px;
-    background: currentColor;
-    top: 50%;
-    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .menu-toggle-line-top {
-    transform: translateY(-4px);
-  }
-  .menu-toggle-line-bottom {
-    transform: translateY(4px);
-  }
-  .menu-toggle[aria-expanded="true"] .menu-toggle-line-top {
-    transform: rotate(45deg);
-  }
-  .menu-toggle[aria-expanded="true"] .menu-toggle-line-bottom {
-    transform: rotate(-45deg);
-  }
-  .mobile-home {
-    transition: opacity 180ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  [data-site-nav][data-menu-open="true"] .mobile-home {
-    opacity: 0;
-    pointer-events: none;
-    transform: scale(0.85);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .site-nav-bar {
-      background: #fff;
-    }
-    .site-nav-panel {
-      background: #fff;
-    }
-  }
+  @media (max-width: 767px) { .menu-layout { display: flex; justify-content: center; padding-inline: 1rem; } .menu-gallery { display: none; } .menu-content { width: 100%; } .menu-link { font-size: clamp(2.6rem, 10vw, 4.6rem); } }
   @media (prefers-reduced-motion: reduce) {
-    .site-nav-panel,
-    .menu-toggle-line {
-      transition: none;
+    .site-nav-panel, .site-nav-panel[data-open] { clip-path: none; opacity: 0; transition: opacity 180ms cubic-bezier(.23,1,.32,1); }
+    .site-nav-panel[data-open] { opacity: 1; }
+    .menu-link-reveal, [data-open] .menu-link-reveal { transform: none; opacity: 1; transition: none; }
+    .letter-track, .marca, .marca-cta, .menu-toggle, .menu-toggle-line, .menu-link, .menu-footer a { transition: none; }
+    .marca:active, .marca-cta:active, .menu-toggle:active, .menu-link:active, .menu-footer a:active, .menu-noscript a:active { transform: none; }
+    .marca-cta:focus-visible .letter-track, .menu-link:focus-visible .letter-track, .menu-footer a:focus-visible .letter-track { transform: none; }
+    .menu-toggle:not([aria-expanded="true"]):focus-visible .menu-toggle-line-top { transform: translateY(-4px); }
+    .menu-toggle:not([aria-expanded="true"]):focus-visible .menu-toggle-line-bottom { transform: translateY(4px) scaleX(.7); }
+    [data-open] .active-wave path { animation: none; stroke-dashoffset: 0; }
+    @media (hover: hover) and (pointer: fine) {
+      .marca-cta:hover .letter-track, .menu-link:hover .letter-track, .menu-footer a:hover .letter-track { transform: none; }
+      .menu-toggle:not([aria-expanded="true"]):hover .menu-toggle-line-top { transform: translateY(-4px); }
+      .menu-toggle:not([aria-expanded="true"]):hover .menu-toggle-line-bottom { transform: translateY(4px) scaleX(.7); }
     }
   }
 </style>

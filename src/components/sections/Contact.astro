@@ -96,10 +96,10 @@ const homeUrl = getRelativeLocaleUrl(locale);
   import "../../utils/contact-animation";
 
   const initContactForms = () => {
-    document.querySelectorAll("[data-contact-form]").forEach((form) => {
+    document.querySelectorAll<HTMLFormElement>("[data-contact-form]").forEach((form) => {
     if (form.dataset.contactReady === "true") return;
     form.dataset.contactReady = "true";
-    const submit = form.querySelector("[data-contact-submit]");
+    const submit = form.querySelector<HTMLButtonElement>("[data-contact-submit]");
     const status = form.querySelector("[data-contact-status]");
     const label = submit?.querySelector("span");
     const defaultLabel = label?.textContent ?? "";
@@ -146,7 +146,7 @@ const homeUrl = getRelativeLocaleUrl(locale);
   .contact-header { border-bottom: 1px solid var(--line-soft); }
   .contact-brief {
     border: 1px solid rgb(22 32 47 / 9%);
-    background: color-mix(in srgb, var(--surface-page) 78%, white);
+    background: #f7f8fa;
     box-shadow: 0 18px 50px rgb(22 32 47 / 5%);
   }
   .contact-form-shell {
@@ -160,7 +160,7 @@ const homeUrl = getRelativeLocaleUrl(locale);
     min-height: 3.25rem;
     border: 1px solid rgb(22 32 47 / 16%);
     border-radius: .8rem;
-    background: rgb(250 248 243 / 64%);
+    background: #f7f8fa;
     padding: .8rem .95rem;
     color: var(--text-main);
     font: inherit;

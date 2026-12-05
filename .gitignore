@@ -30,5 +30,27 @@ pnpm-debug.log*
 
 # Local AI assistants and installed design/development skills
 .agents/
-.claude/
 .codex/
+CLAUDE.local.md
+
+# engineering-squad-astro: version only the shared team config and verifier
+.claude/*
+!.claude/engineering-squad-astro.json
+!.claude/settings.json
+!.claude/engineering-squad-astro-harness/
+.claude/settings.local.json
+
+# local secrets and keys
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Laboratorio local de videos de referencia (yt-dlp, descargas, fotogramas)
+_lab-videos-referencia/
+
+# browser QA artifacts and test output
+.playwright-mcp/
+playwright-report/
+test-results/
+coverage/

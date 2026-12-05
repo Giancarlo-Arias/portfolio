@@ -39,5 +39,8 @@ const currentPath = Astro.url.pathname;
       <slot />
     </main>
     <Footer locale={locale} />
+    <script>
+      import "../utils/scroll-suave";
+    </script>
 </body>
 </html>
