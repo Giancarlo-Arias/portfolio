@@ -18,7 +18,7 @@ import { pageUrl } from "../../i18n/routes";
 
 const locale = (Astro.currentLocale ?? "es") as Locale;
 const t = getMessages(locale).home;
-/* Tecnologías alrededor del retrato; profundidad = cuánto se separan al bajar. */
+
 const chips: { label: string; icon: ImageMetadata; depth: number }[] = [
   { label: "React", icon: reactIcon, depth: 1.2 },
   { label: ".NET", icon: netIcon, depth: .8 },
@@ -32,7 +32,7 @@ const chips: { label: string; icon: ImageMetadata; depth: number }[] = [
   { label: "GEO", icon: geoIcon, depth: 1.5 },
 ];
 const portrait = await getImage({ src: profileImage, width: 1080, format: "webp" });
-/* Capa transparente con la máscara arácnida, renderizada sobre las mismas medidas que el retrato. */
+
 const helmet = await getImage({ src: helmetImage, width: 1080, format: "webp" });
 const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
 ---
@@ -45,7 +45,7 @@ const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
       <h2 data-hero-word class="hero-word" aria-label={t.heroWords.join(" ")}>
         {t.heroWords.map((word) => <span aria-hidden="true"><b>{[...word].map((char) => <i>{char}</i>)}</b></span>)}
       </h2>
-      {/* Fondo azul que se abre en círculo detrás del retrato al bajar. */}
+
       <div data-hero-dark class="hero-dark">
         <canvas data-dark-lineas class="hero-lineas" aria-hidden="true"></canvas>
         <div class="hero-marquee" aria-hidden="true">
@@ -119,7 +119,7 @@ const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
   .portrait img { --desvanecer: 78%; object-fit: cover; mask-image: linear-gradient(to bottom, black var(--desvanecer), transparent calc(var(--desvanecer) + 22%)); }
   .portrait .portrait-malla { opacity: .05; pointer-events: none; mask-image: linear-gradient(to bottom, black 12%, transparent 22%); }
   .portrait canvas { pointer-events: none; z-index: 1; }
-  /* Fondo con color: tres manchas suaves que derivan despacio. */
+
   .hero-card { background: linear-gradient(165deg, #f3f7ff 0%, #e4edff 48%, #f6f3ff 100%) !important; }
   .hero-aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .hero-aurora i { position: absolute; width: 62vmax; aspect-ratio: 1; border-radius: 50%; animation: aurora 18s ease-in-out infinite alternate; }
@@ -127,7 +127,7 @@ const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
   .hero-aurora i:nth-child(2) { right: -22vmax; top: -6vmax; background: radial-gradient(closest-side, rgb(141 108 255 / .38), transparent); animation-delay: -6s; }
   .hero-aurora i:nth-child(3) { left: 24%; bottom: -40vmax; background: radial-gradient(closest-side, rgb(46 206 214 / .45), transparent); animation-delay: -11s; }
   @keyframes aurora { to { transform: translate3d(6vmax, 4vmax, 0) scale(1.14); } }
-  /* «Desarrollo software» grande y detrás del retrato, en los azules del sitio. */
+
   .hero-word { position: absolute; left: 0; right: 0; top: clamp(5rem, 13svh, 8.5rem); display: grid; justify-items: center; font-family: "Manrope Local", sans-serif; font-weight: 800; letter-spacing: -.05em; line-height: .92; text-transform: uppercase; white-space: nowrap; pointer-events: none; user-select: none; }
   .hero-word span { display: block; overflow: hidden; padding: 0 .08em .03em; font-size: 7.4vw; color: #12275c; }
   .hero-word span:last-child { font-size: 14.6vw; }
@@ -137,7 +137,7 @@ const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
 
   .hero-copy { position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end; justify-content: center; gap: 2rem; padding: 0 clamp(1.25rem, 4vw, 4rem) clamp(1.75rem, 7svh, 4.5rem); pointer-events: none; color: #0e1b3d; }
   .hero-what { position: relative; z-index: 1; }
-  /* Los dos accesos comparten una sola barra translúcida. */
+
   .hero-actions { display: flex; gap: .35rem; padding: .35rem; border-radius: 999px; background: rgb(255 255 255 / .78); backdrop-filter: blur(14px); box-shadow: 0 18px 44px -14px rgb(16 27 51 / .4), inset 0 0 0 1px rgb(255 255 255 / .9); pointer-events: auto; }
   .hero-actions a { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 52px; border-radius: 999px; font-size: .95rem; font-weight: 700; white-space: nowrap; transition: transform 160ms cubic-bezier(.23, 1, .32, 1), background-color 200ms ease; }
   .hero-actions a > span { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; }
@@ -160,7 +160,6 @@ const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
   [data-hero-visible="off"] :is(.hero-aurora i, .chip span) { animation-play-state: paused; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* En pantallas angostas el texto va abajo, sobre un velo claro. */
   @media (max-width: 1023px) {
     .hero-copy { padding-bottom: 1.4rem; }
     .hero-copy::before { content: ""; position: absolute; inset: auto 0 0; height: 28%; background: linear-gradient(transparent, rgb(238 243 255 / .93) 55%, #eef3ff); }
@@ -173,7 +172,7 @@ const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
     .chip-5 { left: 4%; top: 60%; } .chip-6 { left: auto; right: 3%; top: 69%; } .chip-7 { left: 3%; top: 70%; } .chip-8 { left: 8%; top: 79%; } .chip-9 { left: auto; right: 8%; top: 78%; }
   }
   @media (max-height: 560px) { .chip { display: none; } }
-  /* El retrato baja para que la cabeza respire por debajo de la cabecera. */
+
   @media (min-width: 768px) { .portrait { height: min(94svh, 133.333vw); bottom: -8svh; } .portrait img { --desvanecer: 70%; } .portrait .portrait-malla { mask-image: linear-gradient(to bottom, black 12%, transparent 22%); } }
   @media (max-width: 767px) { .portrait { height: min(calc(100svh - 6rem), 160vw); } }
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {

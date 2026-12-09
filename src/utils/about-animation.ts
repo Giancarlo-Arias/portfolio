@@ -1,6 +1,5 @@
 import { gsap, ScrollTrigger, onAstroPageLoad, prefersReducedMotion } from "./animation";
 
-/** Une los puntos del recorrido con curvas amplias, medidas sobre la página real. */
 const createPath = (root: HTMLElement, onComplete?: (done: boolean) => void) => {
   const svg = root.querySelector<SVGSVGElement>("[data-trazo]");
   const guide = root.querySelector<SVGPathElement>("[data-trazo-guia]");
@@ -9,14 +8,14 @@ const createPath = (root: HTMLElement, onComplete?: (done: boolean) => void) => 
   if (!svg || !guide || !progressPath || nodes.length < 2) return null;
   let points: { x: number; y: number }[] = [];
   let progress = prefersReducedMotion() ? 1 : 0;
-  // Tabla de la altura máxima alcanzada a lo largo del trazo: el extremo sigue al scroll en vez de repartir el avance linealmente.
+
   let reach: { y: number; f: number }[] = [];
 
   const paint = () => {
     if (!points.length) return;
     const at = guide.getPointAtLength(guide.getTotalLength() * progress);
     progressPath.style.strokeDashoffset = String(1 - progress);
-    // Sin avance, el extremo redondeado dejaría un punto suelto.
+
     progressPath.style.opacity = progress > 0 ? "1" : "0";
     const done = progress >= .995;
     if (root.hasAttribute("data-completo") !== done) { root.toggleAttribute("data-completo", done); onComplete?.(done); }
@@ -29,7 +28,7 @@ const createPath = (root: HTMLElement, onComplete?: (done: boolean) => void) => 
       return { x: box.left + box.width / 2 - bounds.left, y: box.top + box.height / 2 - bounds.top };
     });
     const narrow = matchMedia("(max-width: 899px)").matches;
-    // Las curvas entran y salen de cada nodo con tangente vertical.
+
     const startX = narrow ? points[0].x : bounds.width * .528;
     const first = points[0];
     let d = `M${startX} 0 C${startX} ${first.y * .515} ${first.x} ${first.y * .455} ${first.x} ${first.y}`;
@@ -39,7 +38,7 @@ const createPath = (root: HTMLElement, onComplete?: (done: boolean) => void) => 
       const dx = to.x - from.x;
       const dy = to.y - from.y;
       if (!narrow && i === 2) {
-        // El lazo reproduce las proporciones del tramo entre el segundo y el tercer nodo.
+
         const x = (offset: number) => from.x + offset * dx / 620;
         const y = (offset: number) => from.y + offset * dy / 270;
         d += ` C${x(0)} ${y(110)} ${x(140)} ${y(160)} ${x(230)} ${y(132)}`;
@@ -64,13 +63,13 @@ const createPath = (root: HTMLElement, onComplete?: (done: boolean) => void) => 
     }
     paint();
   };
-  // Se mide ya: ScrollTrigger pinta el avance en cuanto se crea.
+
   build();
   const observer = new ResizeObserver(build);
   observer.observe(root);
   return {
     set: (value: number) => { progress = value; paint(); },
-    // El extremo del trazo llega a la altura `line` (px de viewport); al llegar al gancho el trazo queda completo.
+
     follow: (line: number) => {
       if (!reach.length || prefersReducedMotion()) return;
       const target = line - root.getBoundingClientRect().top;
@@ -83,7 +82,6 @@ const createPath = (root: HTMLElement, onComplete?: (done: boolean) => void) => 
   };
 };
 
-/** Escribe y borra una lista de palabras, solo mientras está a la vista. */
 const typewriter = (element: HTMLElement) => {
   const words: string[] = JSON.parse(element.dataset.escribe ?? "[]");
   let word = 0;
@@ -107,19 +105,15 @@ const typewriter = (element: HTMLElement) => {
   return () => { stop(); watcher.disconnect(); };
 };
 
-/**
- * Gafete colgante: se agarra y se jala (gira desde el gancho y estira la correa); al soltarlo
- * vuelve como un resorte, pasándose de largo y oscilando hasta quedar quieto.
- */
 const createBadge = (hanger: HTMLElement, reduced: boolean) => {
   const card = hanger.querySelector<HTMLElement>("[data-carne]");
   const hook = hanger.querySelector<HTMLElement>(".gancho");
   const strap = card?.querySelector<HTMLElement>(".cinta");
   const body = card?.querySelector<HTMLElement>(".cuerpo");
   if (!card || !hook || !strap || !body) return () => {};
-  const SWING_K = reduced ? 90 : 30; // rigidez del giro
-  const SWING_C = reduced ? 20 : 1.7; // amortiguación del giro
-  const PULL_K = reduced ? 200 : 150; // rigidez de la correa
+  const SWING_K = reduced ? 90 : 30;                    
+  const SWING_C = reduced ? 20 : 1.7;                          
+  const PULL_K = reduced ? 200 : 150;                        
   const PULL_C = reduced ? 30 : 7;
   const MAX_ANGLE = 75;
   const MAX_PULL = 170;
@@ -175,7 +169,7 @@ const createBadge = (hanger: HTMLElement, reduced: boolean) => {
     const v = vector(event);
     const now = performance.now();
     const elapsed = Math.max(8, now - prevTime) / 1000;
-    // La correa cede: solo se estira una parte de lo que se jala, con tope.
+
     const nextPull = Math.max(-12, Math.min(MAX_PULL, (v.distance - baseDistance) * .75));
     spin = spin * .55 + ((v.angle - prevAngle) / elapsed) * .45;
     pullSpeed = pullSpeed * .55 + ((nextPull - prevPull) / elapsed) * .45;
@@ -201,29 +195,12 @@ const createBadge = (hanger: HTMLElement, reduced: boolean) => {
 
   const watcher = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) run(); });
   watcher.observe(hanger);
-  // Al llegar el trazo al gancho el gafete cae y rebota.
+
   const arrival = new MutationObserver(() => {
     if (hanger.hasAttribute("data-alcanzado") && !reduced) { pullSpeed += 520; spin += 160; run(); }
   });
   arrival.observe(hanger, { attributes: true, attributeFilter: ["data-alcanzado"] });
   return () => { abort.abort(); watcher.disconnect(); arrival.disconnect(); cancelAnimationFrame(frame); card.style.rotate = ""; strap.style.scale = ""; body.style.translate = ""; };
-};
-
-/** Botón magnético: se acerca un poco al puntero y la mancha de color nace donde entra. */
-const magnetic = (button: HTMLElement, signal: AbortSignal) => {
-  const x = gsap.quickTo(button, "x", { duration: .45, ease: "power3.out" });
-  const y = gsap.quickTo(button, "y", { duration: .45, ease: "power3.out" });
-  button.addEventListener("pointermove", (event) => {
-    const box = button.getBoundingClientRect();
-    button.style.setProperty("--bx", `${((event.clientX - box.left) / box.width) * 100}%`);
-    x((event.clientX - (box.left + box.width / 2)) * .18);
-    y((event.clientY - (box.top + box.height / 2)) * .28);
-  }, { signal });
-  button.addEventListener("pointerenter", (event) => {
-    const box = button.getBoundingClientRect();
-    button.style.setProperty("--bx", `${((event.clientX - box.left) / box.width) * 100}%`);
-  }, { signal });
-  button.addEventListener("pointerleave", () => { x(0); y(0); }, { signal });
 };
 
 const initAboutAnimation = () => {
@@ -236,20 +213,18 @@ const initAboutAnimation = () => {
   let ctx: gsap.Context | undefined;
 
   const pathRoot = section.querySelector<HTMLElement>("[data-recorrido]");
-  // Con movimiento: el gafete y el saludo esperan a que el trazo termine y entonces se revelan.
+
   let revealIntro: (() => void) | undefined;
   const path = pathRoot ? createPath(pathRoot, (done) => { if (done) revealIntro?.(); }) : null;
   if (path) disposers.push(path.dispose);
   if (!reduced) pathRoot?.setAttribute("data-listo", "");
 
-  // En pantallas táctiles no hay puntero: la fila que cruza el centro se resalta sola.
   if (matchMedia("(hover: none)").matches) {
     const watcher = new IntersectionObserver((entries) => entries.forEach((entry) => entry.target.toggleAttribute("data-activo", entry.isIntersecting)), { rootMargin: "-48% 0px -48% 0px" });
     section.querySelectorAll("[data-servicio]").forEach((row) => watcher.observe(row));
     disposers.push(() => watcher.disconnect());
   }
 
-  // El gráfico solo se anima mientras está a la vista.
   const chart = section.querySelector("[data-grafico]");
   if (chart) {
     const watcher = new IntersectionObserver(([entry]) => chart.toggleAttribute("data-vivo", entry.isIntersecting));
@@ -259,12 +234,8 @@ const initAboutAnimation = () => {
 
   if (!reduced) section.querySelectorAll<HTMLElement>("[data-escribe]").forEach((element) => disposers.push(typewriter(element)));
 
-  // El gafete se puede agarrar siempre; con movimiento reducido vuelve sin rebote.
   const hanger = section.querySelector<HTMLElement>(".colgante");
   if (hanger) disposers.push(createBadge(hanger, reduced));
-  if (!reduced && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    section.querySelectorAll<HTMLElement>("[data-magnetico]").forEach((button) => magnetic(button, abort.signal));
-  }
 
   document.addEventListener("astro:before-swap", () => {
     disposers.forEach((dispose) => dispose());
@@ -275,7 +246,7 @@ const initAboutAnimation = () => {
 
   ctx = gsap.context(() => {
     gsap.from("[data-about-title]", { autoAlpha: 0, y: 40, duration: .9, ease: "power3.out", scrollTrigger: { trigger: "[data-about-title]", start: "top 90%", once: true, refreshPriority: -1 } });
-    // El bloque se abre desde el centro y corre completo: no queda a medias ni frena el scroll.
+
     gsap.utils.toArray<HTMLElement>("[data-expandir]").forEach((block) => {
       const radius = getComputedStyle(block).borderTopLeftRadius;
       gsap.timeline({ scrollTrigger: { trigger: block, start: "top 78%", once: true, refreshPriority: -1 } })
@@ -287,7 +258,7 @@ const initAboutAnimation = () => {
     gsap.utils.toArray<HTMLElement>("[data-about-rise], [data-servicio]").forEach((element) => {
       gsap.from(element, { autoAlpha: 0, y: 28, duration: .7, ease: "power3.out", scrollTrigger: { trigger: element, start: "top 92%", once: true, refreshPriority: -1 } });
     });
-    // Saludo: cada línea sube desde una máscara y el resto entra desenfocado; el gafete cae al final.
+
     const lines = section.querySelectorAll<HTMLElement>("[data-linea-yo]");
     const extras = section.querySelectorAll<HTMLElement>(".presenta .rol, .presenta .boton");
     if (hanger && lines.length) {
@@ -316,23 +287,21 @@ const initAboutAnimation = () => {
       });
     }
 
-    // La maqueta persigue al cursor y se inclina según su velocidad.
     const list = section.querySelector<HTMLElement>("[data-servicios]");
     const card = section.querySelector<HTMLElement>("[data-vista-flotante]");
     if (list && card && card.parentElement && matchMedia("(hover: hover)").matches) {
       const host = card.parentElement;
-      const x = gsap.quickTo(card, "x", { duration: .9, ease: "power3.out" });
-      const y = gsap.quickTo(card, "y", { duration: .9, ease: "power3.out" });
+      const x = gsap.quickTo(card, "x", { duration: .3, ease: "power3.out" });
+      const y = gsap.quickTo(card, "y", { duration: .3, ease: "power3.out" });
       list.addEventListener("pointermove", (event) => {
         const row = (event.target as HTMLElement).closest<HTMLElement>("[data-vista]");
         if (!row) return;
-        // Foco de luz que sigue al puntero dentro de la fila.
-        const rowBox = row.getBoundingClientRect();
-        row.style.setProperty("--mx", `${event.clientX - rowBox.left}px`);
-        row.style.setProperty("--my", `${event.clientY - rowBox.top}px`);
         const bounds = host.getBoundingClientRect();
-        x(Math.min(event.clientX - bounds.left + 28, bounds.width - card.offsetWidth - 16));
-        y(event.clientY - bounds.top - card.offsetHeight / 2);
+        const fila = row.getBoundingClientRect();
+        const left = fila.right - bounds.left - card.offsetWidth - 104;
+        const top = fila.top - bounds.top + (fila.height - card.offsetHeight) / 2;
+        if (card.dataset.visible) { x(left); y(top); }
+        else { x(left, left); y(top, top); }
         card.dataset.actual = row.dataset.vista;
         card.dataset.visible = "true";
       }, { signal: abort.signal });

@@ -1,4 +1,4 @@
-/** Combina el ciclo de la mascara aracnida con la estela de una mascara de fluido. */
+
 export function createHeroCasco(root: HTMLElement, _hero: HTMLElement, media: HTMLElement, canvas: HTMLCanvasElement) {
   const context = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true });
   const source = canvas.dataset.casco, meshSource = canvas.dataset.malla;
@@ -34,7 +34,6 @@ export function createHeroCasco(root: HTMLElement, _hero: HTMLElement, media: HT
         float reveal=1.-smoothstep(front-.02,front+.02,y);
         ghost=reveal*(1.-smoothstep(1.8,2.6,phase));
       }
-      // El esqueleto solo dibuja la malla: la silueta de la capa incluye el parche que tapa el pelo.
       float glassA=ghost*clamp(wire.a*.42,0.,.42);
       vec3 glass=vec3(.55);
       float bands=0., edge=0.;
@@ -106,7 +105,7 @@ export function createHeroCasco(root: HTMLElement, _hero: HTMLElement, media: HT
         gl.bindFramebuffer(gl.FRAMEBUFFER,buffers[next]); gl.viewport(0,0,256,342); setup(maskProgram,maskAttr); bind(mu.previous,masks[index],0);
         gl.uniform2fv(mu.a,mark?.a ?? [0,0]); gl.uniform2fv(mu.b,mark?.b ?? [0,0]); gl.uniform1f(mu.radius,mark?.radius ?? .01); gl.uniform1f(mu.stamp,mark ? 1 : 0); gl.uniform1f(mu.dt,dt); gl.uniform1f(mu.time,now/1000); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); index=next;
       } else if (maskActive) {
-        // Se vacia la mascara antes de suspender la simulacion para evitar estelas antiguas.
+
         for (const buffer of buffers) { gl.bindFramebuffer(gl.FRAMEBUFFER,buffer); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); }
         maskActive=false;
       }

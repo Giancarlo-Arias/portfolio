@@ -1,4 +1,4 @@
-/** Tamaño de la celda de muestreo, en píxeles CSS, y alturas del relieve que se dibujan. */
+
 const CELL = 19;
 const LEVELS = [.3, .4, .5, .6, .7];
 const FRAME = 1000 / 24;
@@ -10,7 +10,6 @@ const hash = (x: number, y: number, z: number) => {
 const smooth = (value: number) => value * value * (3 - 2 * value);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** Ruido suave en tres dimensiones; la tercera es el tiempo. */
 function noise(x: number, y: number, z: number) {
   const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
   const fx = smooth(x - ix), fy = smooth(y - iy), fz = smooth(z - iz);
@@ -19,10 +18,6 @@ function noise(x: number, y: number, z: number) {
   return mix(low, high, fz);
 }
 
-/**
- * Curvas de nivel que se mueven despacio detrás del retrato sobre el fondo.
- * Devuelve su limpieza.
- */
 export function createFondoLineas(canvas: HTMLCanvasElement, color = "rgba(15, 43, 36, .13)") {
   const context = canvas.getContext("2d");
   const host = canvas.closest<HTMLElement>("[data-hero-root]");
@@ -111,7 +106,7 @@ export function createFondoLineas(canvas: HTMLCanvasElement, color = "rgba(15, 4
   const state = new MutationObserver(() => { if (enabled()) schedule(); else stop(); });
   state.observe(host, { attributes: true, attributeFilter: ["data-hero-dark-lines", "data-hero-card-lines"] });
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else schedule(); }, { signal: abort.signal });
-  // Con movimiento reducido queda una sola imagen fija.
+
   still.addEventListener("change", () => { if (still.matches) stop(); else schedule(); }, { signal: abort.signal });
 
   return () => {

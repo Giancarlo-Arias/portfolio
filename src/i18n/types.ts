@@ -25,10 +25,9 @@ export interface Messages {
   };
   projects: { title: string; description: string; heading: string; intro: string; nav: string; visit: string; shot: string; back: string; contact: string };
   contact: {
-    title: string; description: string; eyebrow: string; heading: string; intro: string;
-    whatsappCta: string; homeCta: string; channelEyebrow: string; channelDescription: string;
-    focusLabel: string; focusValue: string; stackLabel: string; stackValue: string;
-    formEyebrow: string; formHeading: string; nameLabel: string; emailLabel: string;
+    title: string; description: string; heading: string; intro: string;
+    whatsappCta: string;
+    formHeading: string; nameLabel: string; emailLabel: string;
     messageLabel: string; messagePlaceholder: string; submitLabel: string; sendingLabel: string;
     successMessage: string; errorMessage: string;
   };

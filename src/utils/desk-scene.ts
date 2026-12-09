@@ -16,11 +16,9 @@ import { gsap, onAstroPageLoad, prefersReducedMotion } from "./animation";
 type View = "desk" | "projects" | "about" | "contact";
 type Project = { name: string; url: string; media: string; type: string; note: string; crop: string };
 
-/* Las medidas vienen de Blender: (x, y, z) de Blender es (x, z, -y) aquí. */
 const BAKED: Record<string, string> = { casco, lados, mueble, props };
 const SCREEN = { x: .02, y: 1.135, z: -.505, w: .41, h: .31 };
 
-/** Construye y administra el escritorio 3D por cada visita a la página. */
 const initDeskScene = () => {
   const root = document.querySelector<HTMLElement>("[data-desk]");
   const canvas = root?.querySelector<HTMLCanvasElement>("canvas");
@@ -55,7 +53,6 @@ const initDeskScene = () => {
   const projects: Project[] = Array.from(root.querySelectorAll<HTMLElement>("[data-desk-project]"), (el) => ({ name: el.dataset.name ?? "", url: el.dataset.url ?? "", media: el.dataset.media ?? "", type: el.dataset.type ?? "", note: el.dataset.note ?? "", crop: el.dataset.crop ?? "" }));
   const labels: Record<View, string> = { desk: "", projects: root.dataset.works ?? "", about: root.dataset.about ?? "", contact: root.dataset.contact ?? "" };
 
-  /* ---------- ayudas ---------- */
   const painted = (w: number, h: number, paint: (ctx: CanvasRenderingContext2D) => void) => {
     const surface = document.createElement("canvas"); surface.width = w; surface.height = h;
     const ctx = surface.getContext("2d");
@@ -82,7 +79,6 @@ const initDeskScene = () => {
     box.position.set(x, y, z); box.userData.view = target; scene.add(box); interactive.push(box);
   };
 
-  /* ---------- pantalla ---------- */
   const name = root.dataset.name ?? "", role = root.dataset.role ?? "";
   const BOOT = 2.6;
   const bootLines = ["> boot portfolio.sys", "memoria ........ OK", "react astro .net ... OK", "> run " + name.toLowerCase().replace(/\s+/g, "-")];
@@ -103,7 +99,7 @@ const initDeskScene = () => {
     ctx.fillText(first, 410, 290, 730); ctx.fillText(rest.join(" "), 410, 395, 730);
     ctx.fillStyle = "#bcd2ff"; ctx.font = "34px ui-monospace, Consolas, monospace"; ctx.fillText(role + (cursor ? "▍" : " "), 410, 480, 740);
     ctx.fillStyle = "rgba(0,0,0,.14)"; for (let y = 0; y < 620; y += 5) ctx.fillRect(0, y, 820, 2);
-    // banda de barrido que baja por el tubo
+
     const band = ctx.createLinearGradient(0, roll - 90, 0, roll + 90);
     band.addColorStop(0, "rgba(190,220,255,0)"); band.addColorStop(.5, "rgba(190,220,255,.11)"); band.addColorStop(1, "rgba(190,220,255,0)");
     ctx.fillStyle = band; ctx.fillRect(0, roll - 90, 820, 180);
@@ -132,7 +128,6 @@ const initDeskScene = () => {
     const texture = new THREE.TextureLoader().load(project.media, () => render()); texture.colorSpace = THREE.SRGBColorSpace; texture.repeat.set(1, .2); texture.offset.y = .8; textures.add(texture); return texture;
   });
 
-  /* ---------- rótulo de puntos con marquesina ---------- */
   const signTop = root.dataset.signOne ?? "";
   const ticker = [root.dataset.signTwo ?? "", ...projects.map((project) => project.name)].join("  ★  ").toUpperCase() + "  ★  ";
   const textMap = (width: number, paint: (ctx: CanvasRenderingContext2D) => void) => {
@@ -171,7 +166,6 @@ const initDeskScene = () => {
   glow("#ffb45e", 1.3, -.62, 1.89, -.9, .13);
   hotspot("about", 1.14, 1.1, .08, -.62, 1.5, -.95);
 
-  /* ---------- reloj y tarjetas ---------- */
   const digits = (value: string) => (ctx: CanvasRenderingContext2D) => {
     ctx.fillStyle = "#11141b"; ctx.fillRect(0, 0, 200, 176);
     ctx.fillStyle = "#f3efe6"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "700 122px system-ui, sans-serif"; ctx.fillText(value, 100, 94);
@@ -193,7 +187,6 @@ const initDeskScene = () => {
   note.rotation.set(-Math.PI / 2, 0, .16);
   hotspot("about", .22, .06, .29, .72, .79, -.23);
 
-  /* ---------- ventana con ciudad y lluvia ---------- */
   const city = painted(700, 750, (ctx) => {
     const sky = ctx.createLinearGradient(0, 0, 0, 750);
     sky.addColorStop(0, "#0a1230"); sky.addColorStop(.55, "#23346a"); sky.addColorStop(1, "#6a4a72");
@@ -245,7 +238,6 @@ const initDeskScene = () => {
   const window3d = new THREE.Mesh(new THREE.PlaneGeometry(1.34, 1.4), glass);
   window3d.position.set(.93, 1.71, -1.145); scene.add(window3d);
 
-  /* ---------- luces vivas, vapor, holograma y polvo ---------- */
   const bulbs = Array.from({ length: 13 }, (_, i) => glow("#ffb04d", .09, .28 + i * (1.3 / 12), 2.389 - .045 * Math.abs(Math.sin(i * Math.PI / 4)), -.88, .75));
   glow("#ffa755", .5, .74, 1.41, -.45, .4);
   glow("#3dff8a", .05, .28, .85, -.445, .8);
@@ -264,7 +256,6 @@ const initDeskScene = () => {
   const dust = new THREE.Points(dustGeometry, new THREE.PointsMaterial({ map: glowMap, color: "#ffcf96", size: .012, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(dust);
 
-  /* ---------- avión de papel, disco duro y brillo al señalar ---------- */
   const planeGeometry = new THREE.BufferGeometry();
   planeGeometry.setAttribute("position", new THREE.Float32BufferAttribute([
     .075, 0, 0, -.055, .006, .05, -.045, 0, .004,
@@ -278,7 +269,6 @@ const initDeskScene = () => {
   const haloAt: Record<View, [number, number, number]> = { desk: [0, 0, 0], projects: [SCREEN.x, SCREEN.y, -.44], about: [-.62, 1.4, -.85], contact: [-.7, .82, -.13] };
   let hovered: View | undefined, bootStart = -1, painting = 0;
 
-  /* ---------- resplandor y lente ---------- */
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .6, .8);
   const lens = new ShaderPass({
@@ -288,7 +278,6 @@ const initDeskScene = () => {
       varying vec2 vUv; uniform sampler2D tDiffuse; uniform float time, blur; uniform vec2 texel;
       void main(){
         vec2 off = vUv - vec2(.5, .47);
-        // enfoque en la franja del monitor; arriba, abajo y esquinas se suavizan
         float soft = smoothstep(.2, .55, abs(off.y)) * .8 + smoothstep(.36, .62, abs(off.x)) * .5;
         float radius = soft * blur * 5.;
         vec3 color = texture2D(tDiffuse, vUv).rgb;
@@ -311,12 +300,11 @@ const initDeskScene = () => {
   const output = new OutputPass();
   composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(output); composer.addPass(lens);
 
-  /* ---------- cámara y vistas ---------- */
   const panelName = root.querySelector<HTMLElement>("[data-project-name]");
   const panelNote = root.querySelector<HTMLElement>("[data-project-note]");
   const open = root.querySelector<HTMLAnchorElement>("[data-open]");
   const showScreen = () => {
-    // En la vista general se ve el saludo; al acercarse, el proyecto sin recortarlo.
+
     const material = screen.material as THREE.MeshBasicMaterial;
     const project = view === "projects" ? projects[projectIndex] : undefined;
     material.map = project ? screenTextures[projectIndex] ?? null : home.texture;
@@ -398,7 +386,7 @@ const initDeskScene = () => {
     tick(seconds);
     scroll.value = (seconds * 22) % tickerWidth;
     lens.uniforms.time.value = seconds % 10;
-    // relámpago doble cada pocos segundos
+
     const storm = (seconds + 6) % 13;
     flash.value = storm < .09 ? .9 : storm > .22 && storm < .34 ? .55 : Math.max(0, flash.value - .08);
     const flight = (seconds % 19) / 5.5;
@@ -435,7 +423,6 @@ const initDeskScene = () => {
     lens.uniforms.texel.value.set(1 / width, 1 / height); camera.aspect = width / height; camera.updateProjectionMatrix(); fit(false);
   };
 
-  /* ---------- carga del modelo horneado ---------- */
   const draco = new DRACOLoader(); draco.setDecoderPath("/draco/");
   const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
   const textureLoader = new THREE.TextureLoader();
@@ -460,13 +447,12 @@ const initDeskScene = () => {
     if (fallback) fallback.hidden = true;
     if (controls) controls.hidden = false;
     tick(performance.now() * .001);
-    // Entrada: la cámara llega desde más atrás.
+
     fit(false);
     if (!still) { cameraPosition.add(new THREE.Vector3(-.5, .35, 1.4)); fit(true, 2.2); }
     resume();
   }).catch((error) => { window.clearTimeout(loadingTimeout); console.error("No se pudo cargar el escritorio 3D:", error); if (!disposed) fail(); });
 
-  /* ---------- entrada del usuario ---------- */
   const hit = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();
     raycaster.setFromCamera(new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1), camera);

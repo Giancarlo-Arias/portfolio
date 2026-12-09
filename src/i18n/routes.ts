@@ -1,7 +1,6 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import type { Locale, PageId } from "./types";
 
-/** Ruta de cada página por idioma. Las páginas de error no tienen equivalente propio. */
 const paths: Partial<Record<PageId, Record<Locale, string>>> = {
   home: { es: "", en: "" },
   projects: { es: "proyectos", en: "projects" },

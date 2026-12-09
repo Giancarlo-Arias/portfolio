@@ -1,6 +1,5 @@
 import { onAstroPageLoad } from "./animation";
 
-/** El pie queda fijo detrás del contenido; al terminar la página, el contenido sube y lo deja a la vista. */
 onAstroPageLoad(() => {
   const root = document.documentElement;
   const pie = document.querySelector<HTMLElement>(".pie");

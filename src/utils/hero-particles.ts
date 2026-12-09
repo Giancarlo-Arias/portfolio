@@ -2,7 +2,6 @@
 import { ScrollTrigger } from "./animation";
 import { HERO_TOKENS, sampleHero } from "./hero-ascii";
 
-/** Crea el retrato de glifos y devuelve una función para liberar sus recursos. */
 export function createHeroParticles(hero: HTMLElement, media: HTMLElement, image: HTMLImageElement, onFailure: () => void): () => void {
   const columns = 110;
   const rows = Math.ceil(columns * 4 / 3 * .6);

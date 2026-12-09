@@ -1,7 +1,5 @@
 import * as THREE from "three";
 
-/* Peces de código y algas del acuario: geometría propia, texturas pintadas y deformación por cuadro. */
-
 export type Species = { glyph: string; back: string; flank: string; belly: string; mark: string; stripes: number; shape: number };
 
 export const SPECIES: Species[] = [
@@ -25,7 +23,6 @@ const canvasTexture = (w: number, h: number, paint: (ctx: CanvasRenderingContext
   return texture;
 };
 
-/* El lienzo del cuerpo se envuelve alrededor del pez: x = cola→cabeza, y = lomo→vientre→lomo. */
 const W = 1024, H = 512;
 const scales = (ctx: CanvasRenderingContext2D, light: string, shade: string) => {
   const step = 24;
@@ -51,7 +48,7 @@ const skin = (s: Species) => canvasTexture(W, H, (ctx) => {
     ctx.lineTo(x + 24, H); ctx.quadraticCurveTo(x + 68, H * .75, x + 30, H * .5); ctx.quadraticCurveTo(x + 68, H * .25, x + 24, 0); ctx.fill();
     ctx.restore();
   }
-  // Moteado irregular.
+
   let seed = s.glyph.charCodeAt(0) + 7; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 900; i++) {
     const y = random() * H;
@@ -59,11 +56,11 @@ const skin = (s: Species) => canvasTexture(W, H, (ctx) => {
     ctx.beginPath(); ctx.arc(random() * W, y, 1 + random() * 3.5, 0, Math.PI * 2); ctx.fill();
   }
   scales(ctx, "rgba(255,255,255,.2)", "rgba(0,0,0,.28)");
-  // Branquia y boca.
+
   ctx.strokeStyle = "rgba(0,0,0,.38)"; ctx.lineWidth = 6;
   for (const y of [H * .25, H * .75]) { ctx.beginPath(); ctx.ellipse(W * .75, y, 36, 108, 0, -1.4, 1.4); ctx.stroke(); }
   ctx.fillStyle = "rgba(40,0,0,.5)"; ctx.fillRect(W * .965, H * .22, 40, 7); ctx.fillRect(W * .965, H * .78, 40, 7);
-  // El símbolo va como mancha natural en cada costado.
+
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "800 92px ui-monospace, Consolas, monospace";
   ctx.lineWidth = 11; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.fillStyle = s.mark;
   for (const [y, flip] of [[H * .27, 1], [H * .73, -1]]) {
@@ -90,7 +87,7 @@ const finTexture = (color: string, edge: string) => canvasTexture(256, 256, (ctx
 
 const eyeTexture = () => canvasTexture(256, 128, (ctx) => {
   ctx.fillStyle = "#e9e4cf"; ctx.fillRect(0, 0, 256, 128);
-  // El polo superior de la esfera mira hacia fuera: las bandas forman iris y pupila.
+
   for (const [h, color] of [[58, "#5b3b0a"], [50, "#e0a21c"], [34, "#060606"]] as const) { ctx.fillStyle = color; ctx.fillRect(0, 0, 256, h); }
 });
 
@@ -103,7 +100,6 @@ export const createFish = (s: Species): Fish => {
   const flexible: { geometry: THREE.BufferGeometry; base: Float32Array }[] = [];
   const bend = (geometry: THREE.BufferGeometry) => flexible.push({ geometry, base: (geometry.attributes.position.array as Float32Array).slice() });
 
-  // Cuerpo: secciones elípticas a lo largo del lomo. Mide 100 de largo.
   const profile = (u: number) => Math.max(.001, (.07 + .93 * Math.pow(Math.sin(Math.PI * Math.pow(u, .86)), .82)) * (u > .93 ? Math.sqrt((1 - u) / .07) : 1));
   const height = (u: number) => 19 * s.shape * profile(u);
   const width = (u: number) => 8.5 * profile(u);
@@ -158,7 +154,6 @@ export const createFish = (s: Species): Fish => {
     eye.position.set(34, 4, side * (width(.84) - 2)); eye.rotation.x = side * Math.PI / 2; group.add(eye);
   }
 
-  // La onda crece hacia la cola, como al nadar de verdad.
   const swim = (time: number, phase: number) => {
     flexible.forEach(({ geometry, base }) => {
       const p = geometry.attributes.position;
@@ -174,7 +169,6 @@ export const createFish = (s: Species): Fish => {
   return { group, swim, dispose: () => { geometries.forEach((g) => g.dispose()); materials.forEach((m) => m.dispose()); textures.forEach((t) => t.dispose()); } };
 };
 
-/* Alga: cinta ondulada con borde irregular y nervio central. */
 export type Kelp = { mesh: THREE.Mesh; sway: (time: number) => void };
 
 export const createKelpMaterials = () => ["#2f8f4e", "#5f8a2c", "#1f7f6a"].map((color) => {

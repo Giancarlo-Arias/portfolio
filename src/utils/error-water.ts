@@ -21,7 +21,6 @@ const COUNT = 240;
 
 const vertexShader = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 1.); }`;
 
-/* Compone el acuario: fondo de agua, objetos refractados bajo la línea y objetos nítidos encima. */
 const fragmentShader = `
   precision highp float;
   varying vec2 vUv;
@@ -49,7 +48,6 @@ const fragmentShader = `
     if (d <= 0.) {
       vec4 o = texture2D(image, vUv);
       vec3 color = o.a > 0. ? srgb(o.rgb / o.a) * o.a : vec3(0.);
-      // Lámina superior: da la sensación de ver la superficie desde un poco arriba.
       float up = -d / px;
       float strip = (1. - smoothstep(2., 22. + 10. * noise(vec2(css.x * .012, clock * .5)), up));
       float glint = pow(noise(vec2(css.x * .045 - clock * 1.4, up * .35 + clock)), 7.) * strip * 2.2;
@@ -71,7 +69,6 @@ const fragmentShader = `
     vec3 object = o.a > 0. ? srgb(o.rgb / o.a) : vec3(0.);
     object = mix(object * vec3(.74, .95, .98), water, depth * .2);
     vec3 color = mix(water, object, o.a);
-    // Cáusticas: fuertes sobre el fondo de arena y suaves cerca de la superficie.
     float floorLight = smoothstep(.62, .97, depth);
     float c = caustics(css * .013 + vec2(0., -css.y * .01 * floorLight), clock * .42 + 23.);
     color += vec3(.55, .95, .9) * c * (floorLight * .3 * (o.a * .8 + .2) + (1. - smoothstep(0., .3, depth)) * .09 + o.a * .07);
@@ -82,7 +79,6 @@ const fragmentShader = `
     gl_FragColor = vec4(color, 1.);
   }`;
 
-/** Construye un acuario procedural de objetos de software que comparte su superficie con la simulación. */
 const initWater = () => {
   const root = document.querySelector<HTMLElement>("[data-water]");
   const canvas = root?.querySelector<HTMLCanvasElement>("canvas");
@@ -124,7 +120,6 @@ const initWater = () => {
   composite.add(quad);
   const screenCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-  /* ---------- piezas reutilizables ---------- */
   const geometries = new Set<THREE.BufferGeometry>(), materials = new Set<THREE.Material>(), textures = new Set<THREE.Texture>();
   const mat = (color: THREE.ColorRepresentation, roughness = .45, metalness = 0, emissive?: THREE.ColorRepresentation) => {
     const m = new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -146,7 +141,6 @@ const initWater = () => {
   materials.add(face); materials.add(sideMaterial);
   const yellow = mat(0xffcc14, .22);
 
-  /* ---------- dígitos ---------- */
   const digitShape = (char: string) => {
     const s = new THREE.Shape();
     if (char === "0") {
@@ -170,11 +164,9 @@ const initWater = () => {
   });
   const DIGITS = floaters.length;
 
-  // Pato de depuración: el modelo llega al cargar los recursos.
   const duckHolder = new THREE.Group(); scene.add(duckHolder);
   floaters.push({ mesh: duckHolder, x: 0, y: 0, vx: 0, vy: 0, angle: 0, spin: 0, radius: 34, wet: true, turn: 0 });
 
-  /* ---------- modelos CC0 ---------- */
   const draco = new DRACOLoader(); draco.setDecoderPath("/draco/");
   const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
   const models = new Map<string, THREE.Group>();
@@ -183,7 +175,6 @@ const initWater = () => {
   for (const map of [sandMap, sandNormal]) { map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 8; textures.add(map); }
   sandMap.colorSpace = THREE.SRGBColorSpace;
 
-  /* ---------- burbujas ---------- */
   const bubbleCount = still ? 30 : 70;
   const bubbleCanvas = document.createElement("canvas"); bubbleCanvas.width = bubbleCanvas.height = 64;
   const bubbleContext = bubbleCanvas.getContext("2d");
@@ -199,12 +190,11 @@ const initWater = () => {
     return { sprite, x: (i * .61803) % 1, y: (i * .37) % 1, size: 3 + (i % 7) * 1.5 };
   });
 
-  /* ---------- fondo marino ---------- */
   const world = new THREE.Group(); scene.add(world);
   let swimmers: Swimmer[] = [], cables: { group: THREE.Group; phase: number }[] = [];
   let width = 1, height = 1, level = 1, unit = 1, time = 0, frame = 0, last = 0, held: Floater | null = null;
   const pointer = { x: -999, y: -999, dx: 0, dy: 0 };
-  // Estela de burbujas que deja el puntero al moverse bajo el agua.
+
   const trail = Array.from({ length: 36 }, () => {
     const material = new THREE.SpriteMaterial({ map: bubbleMap, transparent: true, depthWrite: false, opacity: 0 }); materials.add(material);
     const sprite = new THREE.Sprite(material); scene.add(sprite);
@@ -230,7 +220,6 @@ const initWater = () => {
     fishes = []; kelps = []; swimmers = []; cables = [];
   };
 
-  /* Coloca una copia de un modelo cargado: size = lado mayor en píxeles. */
   const prop = (key: string, x: number, size: number, rotation: [number, number, number], sink = 6, z = -30) => {
     const source = models.get(key);
     if (!source) return;
@@ -242,7 +231,7 @@ const initWater = () => {
   const addWorld = () => {
     clearWorld();
     const narrow = width < 700;
-    // Lecho de arena fotografiada, inclinado para que se vea la superficie.
+
     const bed = new THREE.PlaneGeometry(width * 1.15, 1, 90, 14);
     const p = bed.attributes.position, uv = bed.attributes.uv;
     for (let i = 0; i < p.count; i++) {
@@ -266,7 +255,6 @@ const initWater = () => {
     prop("chest", width * (narrow ? .94 : .9), 140 * unit, [.22, -.45, .05], 12, -40);
     prop("shell", width * (narrow ? .55 : .66), 100 * unit, [.7, -.3, .1], 16, 20);
 
-    // Algas: grupos de cintas que se mecen.
     (narrow ? [.05, .93] : [.03, .12, .36, .77, .945]).forEach((at, g) => {
       for (let i = 0; i < 5; i++) {
         const x = at * width + (i - 2) * 19 * unit, length = (height - level) * (.2 + ((g * 3 + i * 5) % 7) * .062);
@@ -275,7 +263,7 @@ const initWater = () => {
         place(kelp.mesh, x, sandY(x) + 4, -75 + i * 9); world.add(kelp.mesh); kelps.push(kelp);
       }
     });
-    // Cables de red entre las algas, con su conector RJ45.
+
     const wire = [mat(0x2f6fb4, .32), mat(0xd9a520, .32)], clear = mat(0xbfe9ef, .08, .2);
     (narrow ? [.16] : [.185, .72]).forEach((at, g) => {
       const x = at * width, length = (height - level) * .46, sway = 18 * unit;
@@ -314,7 +302,6 @@ const initWater = () => {
       models.set(key, gltf.scene);
     }));
 
-  /* ---------- simulación ---------- */
   const wave = (x: number) => {
     const i = Math.max(0, Math.min(COUNT - 1, Math.round(x / width * (COUNT - 1))));
     return level + offsets[i] + Math.sin(x * .011 + time * 1.7) * 3.2 + Math.sin(x * .029 - time * 2.3) * 1.4;
@@ -333,7 +320,7 @@ const initWater = () => {
     const copy = root.querySelector<HTMLElement>(".copy");
     const textBottom = copy ? copy.offsetTop + copy.offsetHeight : height * .35;
     const size = Math.min(height * .3, width * .24, 270);
-    // La superficie baja lo necesario para que los números no tapen el texto.
+
     level = Math.min(height * .7, Math.max(height * .54, textBottom + size * .6));
     const ratio = Math.min(window.devicePixelRatio || 1, width < 700 ? 1.6 : 2);
     renderer.setPixelRatio(ratio); renderer.setSize(width, height, false);
@@ -355,7 +342,7 @@ const initWater = () => {
         const surface = wave(body.x), submerged = Math.max(0, Math.min(1, (body.y - surface) / (body.radius * 1.7) + .5));
         body.vy += (.46 - submerged * .92) * scale;
         body.vx *= Math.pow(.992 - submerged * .02, scale); body.vy *= Math.pow(.996 - submerged * .05, scale);
-        // Una corriente suave devuelve cada número a su sitio para que "404" se siga leyendo.
+
         const rest = home(i, i < DIGITS ? body.radius / .44 : 0);
         body.vx += (rest.x - body.x) * .00045 * submerged * scale;
         body.x += body.vx * scale; body.y += body.vy * scale;
@@ -390,7 +377,7 @@ const initWater = () => {
       item.x += item.speed * (1 + item.flee * 6) * dt;
       if (item.x > width + 80) item.x = -80; if (item.x < -80) item.x = width + 80;
     });
-    // Una corriente: mover el mouse empuja los números aunque no se agarren.
+
     floaters.forEach((body) => {
       if (body === held) return;
       const near = Math.max(0, 1 - Math.hypot(body.x - pointer.x, body.y - pointer.y) / (body.radius * 2));
@@ -454,7 +441,7 @@ const initWater = () => {
   let screenX = window.screenX, screenY = window.screenY;
   const loop = (now: number) => {
     const dt = last ? Math.min((now - last) / 1000, .033) : 0; last = now; time += dt;
-    // Sacudir la ventana del navegador mueve el agua.
+
     const dx = window.screenX - screenX, dy = window.screenY - screenY; screenX = window.screenX; screenY = window.screenY;
     if (Math.abs(dx) + Math.abs(dy) > 2) { slosh(Math.max(-9, Math.min(9, dx * .14))); splash(width * .5, Math.max(-14, Math.min(14, dy * .3))); floaters.forEach((b) => { b.vx -= dx * .04; b.vy -= dy * .04; }); }
     try {
@@ -486,7 +473,7 @@ const initWater = () => {
       canvas.style.cursor = grabbable() ? "grab" : "default";
       const surface = wave(pointer.x), depth = pointer.y - surface, speed = Math.hypot(pointer.dx, pointer.dy);
       const crossed = (beforeY - wave(beforeX)) * depth < 0;
-      // El puntero actúa como un dedo en el agua: arrastra la superficie que toca.
+
       if (Math.abs(depth) < 55 || crossed) {
         splash(pointer.x, Math.max(-8, Math.min(8, pointer.dy * .34 + (depth > 0 ? -1 : 1) * Math.min(3, Math.abs(pointer.dx) * .08))));
         if (crossed && Math.abs(pointer.dy) > 5) for (let i = 0; i < 9; i++) emit(pointer.x, surface - 2, (Math.random() - .5) * 220 + pointer.dx * 5, -120 - Math.random() * Math.min(300, speed * 14), true);

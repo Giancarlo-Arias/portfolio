@@ -1,6 +1,6 @@
 import { initTiraGL } from "./tira-gl";
 
-﻿/** Anima la cinta decorativa y devuelve una función para liberar sus recursos. */
+﻿                                                                                  
 export function initTira(root: HTMLElement): () => void {
   let limpiarDOM: (() => void) | null = iniciarRespaldo(root);
   let destruido = false;
@@ -63,7 +63,7 @@ function iniciarRespaldo(root: HTMLElement): () => void {
   };
 
   const medir = () => {
-    // offsetLeft no incluye las transformaciones aplicadas por la animación.
+
     const origen = root.getBoundingClientRect().left - visor.getBoundingClientRect().left;
     anchoVisor = visor.clientWidth;
     anchoTanda = primeraDuplicada.offsetLeft - losetas[0].offsetLeft;

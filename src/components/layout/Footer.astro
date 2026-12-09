@@ -79,7 +79,6 @@ const reach = [
   nav li:last-child { border-bottom: 1px solid rgb(16 27 51 / .09); }
   a { color: inherit; text-decoration: none; }
 
-  /* Botón principal con el mismo gesto que el resto del sitio. */
   .cta { position: relative; display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 1.2rem; border-radius: 999px; background: var(--abrigo-profundo); color: #fff; font-size: .92rem; font-weight: 600; transition: scale 160ms var(--ease-out), background-color 250ms ease; }
   .rueda { display: inline-grid; overflow: hidden; padding-block: .08em; }
   .rueda > span { grid-area: 1 / 1; transition: transform 320ms var(--ease-out); }
@@ -87,12 +86,10 @@ const reach = [
   .burbuja { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; overflow: hidden; border-radius: 50%; background: #fff; color: var(--abrigo-profundo); }
   .burbuja svg:last-child { transform: translateX(-160%); }
 
-  /* Explorar: número y texto; el texto se desplaza y el número se colorea. */
   .vinculo { display: flex; align-items: baseline; gap: .9rem; min-height: 56px; padding-block: .85rem; font-size: 1.15rem; font-weight: 600; letter-spacing: -.02em; }
   .num { color: var(--text-muted); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; transition: color 250ms ease; }
   .txt { transition: translate 320ms var(--ease-out); }
 
-  /* Contacto: icono de color propio, texto y flecha que sale. */
   .contacto { display: flex; align-items: center; gap: .9rem; min-height: 56px; padding-block: .6rem; font-size: 1.05rem; font-weight: 600; }
   .icono { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .7rem; background: color-mix(in srgb, var(--c) 16%, #fff); transition: background-color 280ms ease, scale 320ms var(--ease-out); }
   .icono svg { width: 1.15rem; height: 1.15rem; fill: color-mix(in srgb, var(--c) 80%, #0a1124); transition: fill 280ms ease; }
@@ -114,7 +111,6 @@ const reach = [
   .base ul { display: flex; gap: 1.5rem; margin-right: auto; }
   .menor { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; transition: color 200ms ease; }
   .menor:hover { color: var(--text-main); }
-
 
   @media (max-width: 899px) { .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lema { grid-column: 1 / -1; } }
   @media (max-width: 560px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }

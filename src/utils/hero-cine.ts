@@ -1,6 +1,5 @@
 import { ScrollTrigger, queueScrollRefresh } from "./animation";
 
-/** Medidas del primer fotograma de cada secuencia; deben coincidir con las del render. */
 const FORMATS = {
   movil: { width: 1080, height: 1920, portrait: .46, center: .5, anchorY: 1 },
 } as const;
@@ -11,7 +10,6 @@ const mobileFrames = import.meta.glob<string>("../assets/hero-cine/movil/*.webp"
   import: "default",
 });
 
-/** Prepara el recorrido y devuelve su comprobación inicial y su limpieza. */
 export function createHeroCine(root: HTMLElement, hero: HTMLElement, media: HTMLElement) {
   const stage = root.querySelector<HTMLElement>("[data-cine-stage]");
   const canvas = root.querySelector<HTMLCanvasElement>("[data-cine-canvas]");
@@ -21,7 +19,7 @@ export function createHeroCine(root: HTMLElement, hero: HTMLElement, media: HTML
   const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-cine-card]"));
   const mobileQuery = matchMedia("(max-width: 767px) and (max-aspect-ratio: 5/8) and (min-height: 600px) and (prefers-reduced-motion: no-preference)");
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  // El recorrido solo existe en teléfonos: en escritorio el retrato va centrado y fijo.
+
   const pickFormat = (): Format | null => mobileQuery.matches && !connection?.saveData ? "movil" : null;
   let format: Format | null = null;
   let activeWidth = 0;
@@ -107,9 +105,9 @@ export function createHeroCine(root: HTMLElement, hero: HTMLElement, media: HTML
     progress = value;
     const transition = fade(value, 0, .07);
     canvas.style.opacity = String(transition);
-    // El canvas opaco va encima: ocultar el retrato antes dejaría una caída de opacidad en el fundido.
+
     media.style.opacity = transition < 1 ? "1" : "0";
-    // El texto debe quedar inactivo antes de que el canvas opaco lo cubra por completo.
+
     copy.style.opacity = String(1 - fade(value, .02, .07));
     copy.inert = value >= .07 || originalInert;
     hint.style.opacity = String(1 - fade(value, .02, .03));
@@ -152,7 +150,7 @@ export function createHeroCine(root: HTMLElement, hero: HTMLElement, media: HTML
   };
   const activate = async () => {
     const wanted = pickFormat();
-    // La hoja de estilos reserva la altura antes de cargar; si no habrá recorrido, hay que retirarla.
+
     if (!wanted || disposed || !stage || !canvas || !context || !copy || !ui || !hint) { if (!disposed) root.dataset.cineOff = "true"; settleInitial(); return; }
     const run = ++token;
     format = wanted;
@@ -164,7 +162,7 @@ export function createHeroCine(root: HTMLElement, hero: HTMLElement, media: HTML
     active = true; root.dataset.cine = wanted; ui.hidden = false; activeWidth = innerWidth;
     delete root.dataset.cineOff;
     resize();
-    // La barra de desplazamiento aparece al crecer la página y estrecha el escenario sin evento resize.
+
     sizeObserver = new ResizeObserver(resize);
     sizeObserver.observe(stage);
     observer = new IntersectionObserver((entries) => { visible = entries.some((entry) => entry.isIntersecting); if (visible) schedule(); else { cancelAnimationFrame(frame); frame = 0; } });
@@ -177,7 +175,7 @@ export function createHeroCine(root: HTMLElement, hero: HTMLElement, media: HTML
   const onFormatChange = () => {
     const wanted = pickFormat();
     if (wanted === format) return;
-    // En el teléfono, la barra del navegador solo cambia la altura: no debe quitar el recorrido a media lectura.
+
     if (format === "movil" && !wanted && innerWidth === activeWidth && !matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     deactivate(); void activate();
   };

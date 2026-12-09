@@ -2,7 +2,6 @@ export const HERO_TOKENS = ".NET{}SQL<API/>React;Astro()=>FastAPI[]Docker";
 
 type HeroSample = { x: number; y: number; r: number; g: number; b: number; light: number; char: string };
 
-/** Muestrea el retrato recortado y descarta el fondo transparente. */
 export function sampleHero(image: HTMLImageElement, columns: number, rows: number): HeroSample[] | null {
   const sample = document.createElement("canvas");
   sample.width = columns;

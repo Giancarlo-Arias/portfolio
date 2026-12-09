@@ -1,10 +1,7 @@
-/**
- * Desplazamiento con inercia para la rueda del mouse: la página avanza hacia el destino
- * de forma gradual en lugar de saltar. No toca el tacto, el teclado ni la barra lateral,
- * y se desactiva con movimiento reducido.
- */
-const AVANCE = 1; // Fracción del giro de la rueda que se recorre.
-const SUAVIDAD = 12; // Cuanto menor, más larga la inercia.
+
+
+const AVANCE = 1;                                                 
+const SUAVIDAD = 12;                                       
 
 const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
 let destino = 0;
@@ -20,7 +17,7 @@ const detener = () => {
 };
 
 const paso = (ahora: number) => {
-  // Si otra cosa movió la página (barra lateral, ancla, navegación), se le cede el control.
+
   if (anterior && Math.abs(window.scrollY - escrito) > 2) return detener();
   const dt = anterior ? Math.min((ahora - anterior) / 1000, .05) : 1 / 60;
   anterior = ahora;
@@ -32,7 +29,6 @@ const paso = (ahora: number) => {
   cuadro = requestAnimationFrame(paso);
 };
 
-/** Indica si algún contenedor bajo el puntero puede desplazarse por sí mismo. */
 const tieneDesplazamientoPropio = (origen: EventTarget | null, delta: number) => {
   let nodo = origen instanceof Element ? origen : null;
   while (nodo && nodo !== document.body && nodo !== document.documentElement) {
@@ -49,9 +45,9 @@ const tieneDesplazamientoPropio = (origen: EventTarget | null, delta: number) =>
 window.addEventListener("wheel", (event) => {
   if (movimientoReducido.matches || event.defaultPrevented || event.ctrlKey) return;
   if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-  // El panel táctil ya trae su propia inercia (pasos pequeños): suavizarlo encima lo traba.
+
   if (!cuadro && event.deltaMode === 0 && Math.abs(event.deltaY) < 50) return;
-  // La intro y el menú bloquean el desplazamiento de la página.
+
   if (document.body.style.overflow === "hidden" || document.documentElement.dataset.intro === "play") return;
   if (tieneDesplazamientoPropio(event.target, event.deltaY)) return;
   event.preventDefault();

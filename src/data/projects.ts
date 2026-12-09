@@ -18,7 +18,7 @@ export type ProjectGroup = "sites" | "wip";
 export interface Project {
   slug: string;
   name: string;
-  /** Solo si el nombre cambia según el idioma. */
+
   localName?: Localized<string>;
   group: ProjectGroup;
   type: Localized<string>;
@@ -27,7 +27,7 @@ export interface Project {
   alt: Localized<string>;
   stack?: string;
   href?: string;
-  /** Sin captura todavía: se dibuja una vista provisional. */
+
   image?: ImageMetadata;
   still?: boolean;
   video?: string;
@@ -41,7 +41,6 @@ export const groupLabels: Localized<Record<ProjectGroup, string>> = {
   en: { sites: "Websites", wip: "In development" },
 };
 
-/* El orden manda: primero todos los sitios y después lo que está en desarrollo. */
 export const projects: Project[] = [
   {
     slug: "suzuki-jimny", name: "Suzuki Jimny", group: "sites",
@@ -83,14 +82,5 @@ export const projects: Project[] = [
     alt: { es: "Panel web y app móvil de Study AI", en: "Study AI web dashboard and mobile app" },
     stack: "Next.js · FastAPI · pgvector · RAG · React Native",
     image: studyai, still: true, shots: [studyaiReview, studyaiPhone],
-  },
-  {
-    slug: "software-restaurantes", name: "Software para Restaurantes", group: "wip",
-    localName: { es: "Software para Restaurantes", en: "Restaurant Software" },
-    type: { es: "Sistema de gestión", en: "Management system" },
-    description: { es: "Software de gestión para restaurantes, actualmente en desarrollo.", en: "Management software for restaurants, currently in development." },
-    highlights: { es: [], en: [] },
-    alt: { es: "Software para Restaurantes, en desarrollo", en: "Restaurant Software, in development" },
-    shots: [],
   },
 ];

@@ -1,9 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-/* Equipos hundidos: portátil con código, servidor con luces y asistentes de IA fuera de servicio.
-   Todas las medidas están en píxeles CSS, igual que la cámara del acuario. */
-
 const CODE: [string, string][][] = [
   [["const ", "#c792ea"], ["deploy ", "#82aaff"], ["= ", "#89ddff"], ["async ", "#c792ea"], ["() => {", "#d6deeb"]],
   [["  await ", "#c792ea"], ["build", "#82aaff"], ["();", "#d6deeb"]],
@@ -33,7 +30,6 @@ export const createDevices = (icons: { claude: string; codex: string }, onReady:
   };
   const slab = (w: number, h: number, d: number, r: number) => new RoundedBoxGeometry(w, h, d, 4, r);
 
-  /* ---------- portátil delgado ---------- */
   const laptop = new THREE.Group();
   const pose = new THREE.Group(); pose.rotation.set(.2, .3, -.05); laptop.add(pose);
   const aluminium = standard(0xb9c2cf, .28, .85), dark = standard(0x11151d, .5, .4);
@@ -68,7 +64,6 @@ export const createDevices = (icons: { claude: string; codex: string }, onReady:
     texture.needsUpdate = true;
   };
 
-  /* ---------- torre de servidores ---------- */
   const server = new THREE.Group();
   const rack = new THREE.Group(); rack.rotation.set(.12, -.38, .06); server.add(rack);
   add(rack, slab(104, 190, 70, 6), standard(0x1b222e, .35, .75), 0, 95, 0);
@@ -94,7 +89,6 @@ export const createDevices = (icons: { claude: string; codex: string }, onReady:
   }
   const base = new THREE.Color();
 
-  /* ---------- asistentes de IA sin servicio ---------- */
   const signs = ([["Claude", icons.claude], ["Codex", icons.codex]] as const).map(([name, url]) => {
     const group = new THREE.Group();
     const face = canvasTexture(420, 150);

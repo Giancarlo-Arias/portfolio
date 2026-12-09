@@ -1,6 +1,5 @@
 import { gsap, onAstroPageLoad, prefersReducedMotion } from "./animation";
 
-// Vistas por sitio: la captura mide 5 alturas de ventana (800×2500 sobre 16:10).
 const STEPS = 5;
 
 const initProjectsStory = () => {
@@ -22,14 +21,14 @@ const initProjectsStory = () => {
   section.dataset.story = "true";
 
   const ctx = gsap.context(() => {
-    // Recorrido automático de cada sitio: pasos con pausa, en bucle, solo cuando está al centro.
+
     const strips = panels.map((panel) => panel.querySelector<HTMLElement>("[data-story-strip]"));
     const films = panels.map((panel) => panel.querySelector<HTMLVideoElement>("[data-story-film]"));
     const tours = panels.map((panel, i) => {
       const strip = strips[i];
       const load = panel.querySelector<HTMLElement>(".load");
       const film = films[i];
-      // Con video, la página baja cuando termina y al volver arriba el video empieza de nuevo.
+
       const tl = gsap.timeline(film
         ? { paused: true, onComplete: () => { film.currentTime = 0; film.play().catch(() => {}); } }
         : { paused: true, repeat: -1, repeatDelay: 0.4 });
@@ -42,7 +41,6 @@ const initProjectsStory = () => {
       return tl;
     });
 
-    // La captura que sale regresa arriba con suavidad en lugar de saltar.
     const returns: (gsap.core.Tween | undefined)[] = [];
     const play = (i: number) => {
       returns[i]?.kill();
@@ -69,7 +67,30 @@ const initProjectsStory = () => {
       document.addEventListener("astro:before-swap", () => film.removeEventListener("ended", scrollPage), { once: true });
     });
 
+    const vistas = panels.map((panel) => panel.querySelector<HTMLElement>(".win"));
+    const cargas: (gsap.core.Timeline | undefined)[] = [];
+    const descargar = (i: number) => {
+      cargas[i]?.kill();
+      const vista = vistas[i];
+      if (vista) gsap.set(vista, { opacity: 0 });
+    };
+    const cargar = (i: number) => {
+      const vista = vistas[i];
+      if (!vista || vista.style.opacity === "") return;
+      const media = vista.firstElementChild;
+      const linea = strips[i] ? null : panels[i].querySelector<HTMLElement>(".load");
+      cargas[i]?.kill();
+      const tl = gsap.timeline({ onComplete: () => { gsap.set(vista, { clearProps: "opacity,filter" }); } });
+      if (linea) tl.fromTo(linea, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: .7, ease: "power2.inOut" }, 0).to(linea, { opacity: 0, duration: .25 }, ">");
+      tl.fromTo(vista, { opacity: 0, filter: "blur(18px)" }, { opacity: 1, filter: "blur(0px)", duration: 1, ease: "power2.out" }, .1);
+      if (media) tl.fromTo(media, { scale: 1.12, transformOrigin: "50% 0%" }, { scale: 1, duration: 1.4, ease: "expo.out" }, .1);
+      cargas[i] = tl;
+    };
+
     let current = -1;
+    let entradaPendiente = window.scrollY < 40;
+    let cambios: gsap.core.Timeline | undefined;
+    let intro: gsap.core.Timeline | undefined;
     const setActive = (index: number) => {
       if (index === current) return;
       const previous = current;
@@ -77,35 +98,40 @@ const initProjectsStory = () => {
       const dir = previous < index ? 1 : -1;
       if (counter) counter.textContent = String(index + 1).padStart(2, "0");
       links.forEach((el, i) => el.toggleAttribute("data-active", i === index));
-      // El texto anterior sale rápido y sin dejar estados colgados al desplazarse deprisa.
-      const swap = (items: HTMLElement[], y: number) => {
-        items.forEach((el, i) => {
-          if (i === index) {
-            el.setAttribute("data-active", "true");
-            if (previous < 0) gsap.set(el, { autoAlpha: 1, y: 0, overwrite: true });
-            else gsap.fromTo(el, { autoAlpha: 0, y: y * dir * 0.5 }, { autoAlpha: 1, y: 0, duration: 0.42, delay: 0.08, ease: "power3.out", overwrite: true });
-          } else if (i === previous && el.hasAttribute("data-active")) {
-            gsap.to(el, {
-              autoAlpha: 0,
-              y: -y * dir * 0.3,
-              duration: 0.18,
-              ease: "power2.out",
-              overwrite: true,
-              onComplete: () => { if (current !== i) el.removeAttribute("data-active"); },
-            });
-          } else {
-            el.removeAttribute("data-active");
-            gsap.set(el, { autoAlpha: 0, y: 0, overwrite: true });
-          }
-        });
-      };
-      swap(titles, 22);
-      swap(descs, 12);
-      swap(facts, 12);
-      panels.forEach((_, i) => { if (i === index) play(i); else if (i === previous) rest(i); });
+      panels.forEach((el, i) => el.toggleAttribute("data-front", i === index));
+      if (previous >= 0 && intro && intro.progress() < 1) intro.progress(1).pause();
+      cambios?.kill();
+      const grupos = [titles, descs, facts];
+      const hijos = (el: HTMLElement) => [el, ...el.querySelectorAll<HTMLElement>(".story-type, .story-name .word > span, li")];
+      grupos.forEach((items) => items.forEach((el, i) => {
+        gsap.killTweensOf(hijos(el));
+        gsap.set(hijos(el), { clearProps: "opacity,visibility,transform" });
+        el.toggleAttribute("data-active", i === index || (previous >= 0 && i === previous));
+      }));
+      if (previous >= 0) {
+        cambios = gsap.timeline({ defaults: { ease: "power3.out" }, onComplete: () => {
+          grupos.forEach((items) => items.forEach((el, i) => {
+            if (i !== current) el.removeAttribute("data-active");
+            gsap.set(hijos(el), { clearProps: "opacity,visibility,transform" });
+          }));
+        } });
+        const anterior = [titles[previous]?.querySelector(".story-type"), descs[previous], ...Array.from(facts[previous]?.children ?? [])].filter(Boolean);
+        const palabrasAnteriores = titles[previous]?.querySelectorAll(".story-name .word > span") ?? [];
+        const siguientes = [titles[index]?.querySelector(".story-type"), descs[index], ...Array.from(facts[index]?.children ?? [])].filter(Boolean);
+        const palabras = titles[index]?.querySelectorAll(".story-name .word > span") ?? [];
+        cambios.to(anterior, { opacity: 0, y: -8 * dir, duration: .25, stagger: .015 }, 0)
+          .to(palabrasAnteriores, { yPercent: -115 * dir, duration: .25, stagger: .015 }, 0)
+          .set([titles[previous], descs[previous], facts[previous]].filter(Boolean), { visibility: "hidden" }, .25)
+          .fromTo(siguientes, { opacity: 0, y: 10 * dir }, { opacity: 1, y: 0, duration: .5, stagger: .025 }, .25)
+          .fromTo(palabras, { yPercent: 115 * dir }, { yPercent: 0, duration: .55, stagger: .025 }, .25);
+      }
+      panels.forEach((_, i) => { if (i === index && !entradaPendiente) play(i); else if (i === previous) rest(i); });
+      if (previous >= 0) {
+        panels.forEach((_, i) => { if (i > index + 1) descargar(i); });
+        cargar(index);
+      }
     };
 
-    // Baraja: las siguientes asoman detrás con profundidad, y la que pasa se aparta hacia la izquierda.
     const offset = () => (innerWidth >= 900 ? .05 : .055);
     const render = (x: number) => {
       const width = panels[0].offsetWidth;
@@ -128,44 +154,82 @@ const initProjectsStory = () => {
       setActive(Math.max(0, Math.min(total - 1, Math.round(x))));
     };
     render(0);
+    panels.forEach((_, i) => { if (i > current) descargar(i); });
 
-    // Carga, en orden de lectura: título, nombre, texto e índice mientras se descubre la ventana.
-    if (window.scrollY < 40) {
-      const name = titles[0]?.querySelector<HTMLElement>(".story-name");
-      const windows = panels.map((panel) => panel.querySelector<HTMLElement>(".window"));
-      const heading = section.querySelector<HTMLElement>(".story-heading");
-      const eyebrow = section.querySelector<HTMLElement>(".story-eyebrow");
-      const type = titles[0]?.querySelector(".story-type");
-      const nav = section.querySelectorAll<HTMLElement>(".story-nav li");
-      const sideLinks = section.querySelectorAll<HTMLElement>(".story-side > a");
+    if (entradaPendiente) {
+      const todos = (selector: string) => [...section.querySelectorAll<HTMLElement>(selector)];
+      const heading = todos(".story-heading .word > span");
+      const eyebrow = todos(".story-eyebrow");
+      const type = [...(titles[0]?.querySelectorAll<HTMLElement>(".story-type") ?? [])];
+      const name = [...(titles[0]?.querySelectorAll<HTMLElement>(".story-name .word > span") ?? [])];
+      const desc = descs[0] ? [descs[0]] : [];
+      const nav = todos(".story-nav li");
+      const datos = [...(facts[0]?.children ?? [])] as HTMLElement[];
+      const lados = todos(".story-side > *");
+      const mascaras = todos(".story-heading .word, .story-name, .story-name .word");
+      const windows = panels.slice(0, 3).map((panel) => panel.querySelector<HTMLElement>(".window")).filter((el): el is HTMLElement => !!el);
+      const [frente, ...fondo] = windows;
+      const barra = document.querySelector<HTMLElement>(".site-nav-row");
+      const textos = [...heading, ...eyebrow, ...type, ...name, ...desc, ...nav, ...datos, ...lados];
+      const visible = { opacity: 1, x: 0, filter: "blur(0px)" };
 
-      // Fijar los estados antes del primer fotograma evita que aparezcan ya terminados.
-      const textBlocks = [heading, eyebrow, type, name, descs[0], ...Array.from(facts[0]?.children ?? []), ...nav, ...sideLinks].filter((element): element is Element => !!element);
-      gsap.set(textBlocks, { autoAlpha: 0, x: -40 });
-      // Animar las ventanas, no los paneles que controla el recorrido de scroll.
-      const introWindows = windows.slice(0, 3).filter((card): card is HTMLElement => !!card);
-      gsap.set(introWindows, { autoAlpha: 0, y: 24, scale: .97, clipPath: "inset(0 100% 0 0 round 20px)", transformOrigin: "50% 50%" });
-      const intro = gsap.timeline({ paused: true, defaults: { ease: "power2.out", duration: .75 } });
-      // Cada bloque empieza después del anterior, con un pequeño solapamiento natural.
-      if (heading) intro.to(heading, { autoAlpha: 1, x: 0 }, 0);
-      if (eyebrow) intro.to(eyebrow, { autoAlpha: 1, x: 0 }, .45);
-      if (type) intro.to(type, { autoAlpha: 1, x: 0 }, .75);
-      if (name) intro.to(name, { autoAlpha: 1, x: 0 }, .95);
-      if (descs[0]) intro.to(descs[0], { autoAlpha: 1, x: 0 }, 1.3);
-      intro.to(nav, { autoAlpha: 1, x: 0, stagger: .085 }, 1.6);
-      if (facts[0]) intro.to(facts[0].children, { autoAlpha: 1, x: 0, stagger: .1 }, 1.85);
-      intro.to(sideLinks, { autoAlpha: 1, x: 0, stagger: .1 }, 2.05);
-      intro.to(introWindows, { y: 0, scale: 1, autoAlpha: 1, clipPath: "inset(0 0% 0 0 round 20px)", duration: 1.35, ease: "power2.inOut", stagger: .18, clearProps: "transform,transformOrigin,opacity,visibility,clipPath" }, .15);
-      // La transición de Astro puede tapar la página mientras se reproduce la entrada.
+      gsap.set(mascaras, { overflow: "visible" });
+      gsap.set(textos, { opacity: 0, x: -36, filter: "blur(10px)" });
+      gsap.set(windows, { opacity: 0 });
+      descargar(0);
+      if (barra) gsap.set(barra, { opacity: 0, y: -12 });
+
+      const limpiar = () => {
+        gsap.set([...textos, ...windows, ...(barra ? [barra] : [])], { clearProps: "transform,opacity,filter" });
+        gsap.set(mascaras, { clearProps: "overflow" });
+      };
+
+      const crear = () => {
+        const caja = frente.getBoundingClientRect();
+        const x = innerWidth / 2 - (caja.left + caja.width / 2);
+        const y = innerHeight / 2 - (caja.top + caja.height / 2);
+        const scale = Math.max(1, Math.min(1.3, innerWidth * .94 / caja.width, innerHeight * .84 / caja.height));
+        const tl = gsap.timeline({ defaults: { ease: "power3.out", duration: .9 } });
+        tl.fromTo(frente, { opacity: 0, x, y: y + 80, scale: scale * .9, rotationX: 14, transformPerspective: 1400 }, { opacity: 1, y, scale, rotationX: 0, duration: 1.2, ease: "expo.out" }, 0)
+          .call(() => { entradaPendiente = false; if (current >= 0) { play(current); cargar(current); } }, undefined, .35)
+          .to(frente, { x: 0, y: 0, scale: 1, duration: 1.3, ease: "power4.inOut" }, 1.55);
+        if (barra) tl.to(barra, { opacity: 1, y: 0 }, 2.15);
+        tl.to(heading, { ...visible, stagger: .08 }, 2.2)
+          .fromTo(fondo, { opacity: 0, x: (i: number) => -caja.width * .08 * (i + 1) }, { opacity: 1, x: 0, stagger: .1 }, 2.45)
+          .to(eyebrow, visible, 2.38)
+          .to(type, visible, 2.5)
+          .to(name, { ...visible, stagger: .09 }, 2.6)
+          .to(desc, visible, 2.75)
+          .to(nav, { ...visible, stagger: .07 }, 2.85)
+          .to(datos, { ...visible, stagger: .11 }, 2.95)
+          .to(lados, { ...visible, stagger: .08 }, 3.15);
+        return tl;
+      };
+
+      const escucha = new AbortController();
+      const apurar = () => { intro?.timeScale(3.5); };
+      ["wheel", "touchstart", "keydown", "pointerdown"].forEach((evento) => window.addEventListener(evento, apurar, { passive: true, signal: escucha.signal }));
+      document.addEventListener("astro:before-swap", () => escucha.abort(), { once: true, signal: escucha.signal });
+      const terminar = () => { limpiar(); escucha.abort(); };
+
       const transition = (document as Document & { activeViewTransition?: { finished: Promise<unknown> } | null }).activeViewTransition;
-      const startIntro = () => requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (section.isConnected) intro.play();
+      const vistaLista = transition ? transition.finished.catch(() => {}) : Promise.resolve();
+      const primera = vistas[0]?.querySelector("img");
+      const mediaLista = Promise.race([Promise.all([document.fonts.ready, primera?.decode().catch(() => {})]), new Promise((resolve) => setTimeout(resolve, 900))]);
+      void Promise.all([vistaLista, mediaLista]).then(() => requestAnimationFrame(() => {
+        if (!section.isConnected || !frente) return;
+        if (current !== 0) {
+          terminar();
+          entradaPendiente = false;
+          play(current);
+          cargar(current);
+          return;
+        }
+        intro = crear();
+        intro.eventCallback("onComplete", terminar);
       }));
-      if (transition) void transition.finished.then(startIntro, startIntro);
-      else startIntro();
     }
 
-    // La sección se fija y el cambio de tarjetas sigue el scroll de forma continua con ajuste suave al soltar.
     const state = { x: 0 };
     const steps = Math.max(1, total - 1);
     gsap.to(state, {
@@ -184,7 +248,7 @@ const initProjectsStory = () => {
           delay: 0.08,
           ease: "power2.out",
         } : undefined,
-        // Va antes que el hero en la página: sus posiciones se calculan primero.
+
         refreshPriority: 1,
         anticipatePin: 1,
         invalidateOnRefresh: true,
@@ -192,10 +256,10 @@ const initProjectsStory = () => {
       },
     });
 
-    // Fuera de pantalla no se reproduce nada.
     const watcher = new IntersectionObserver(([entry]) => {
       const film = films[current];
       if (!entry.isIntersecting) { film?.pause(); tours[current]?.pause(); }
+      else if (entradaPendiente) return;
       else if (film && !film.ended) film.play().catch(() => {});
       else tours[current]?.resume();
     });

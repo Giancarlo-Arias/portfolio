@@ -22,7 +22,6 @@ const rule = locale === "es" ? ["Aplicaciones web y móviles", "De la idea a pro
 const escenas = [escena1, escena2, escena3, escena4, escena5, escena6, escena7, escena8];
 ---
 
-{/* Marca de texto. Una tarjeta estrecha, recortada con clip-path, se abre con el scroll hasta cubrir la marca y revela el contenido. */}
 <section class="final" data-cierre aria-labelledby="cierre-titulo">
   <div class="pista">
     <div class="escenario">
@@ -49,11 +48,8 @@ const escenas = [escena1, escena2, escena3, escena4, escena5, escena6, escena7, 
           <p class="invita" data-item>{t.closingText}</p>
           <div class="acciones" data-item>
             <a class="boton" href={pageUrl(locale, "contact")}>
-              <span class="rueda"><span>{t.contactButton}</span><span aria-hidden="true">{t.contactButton}</span></span>
-              <span class="burbuja" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </span>
+              <span>{t.contactButton}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
             <a class="enlace" href={pageUrl(locale, "projects")}>{t.projectsLink}</a>
           </div>
@@ -62,7 +58,6 @@ const escenas = [escena1, escena2, escena3, escena4, escena5, escena6, escena7, 
     </div>
   </div>
 
-  {/* Cinta de capturas que avanza sola debajo de la tarjeta. */}
   <div class="tira" data-tira aria-hidden="true">
     <div class="visor">
       <div class="carril">
@@ -89,9 +84,8 @@ const escenas = [escena1, escena2, escena3, escena4, escena5, escena6, escena7, 
   .regla { display: flex; align-items: center; gap: 1.25rem; max-width: 90rem; margin: clamp(.8rem, 1.6vw, 1.6rem) auto 0; color: var(--text-main); font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
   .regla i { flex: 1; height: 1px; background: rgb(16 27 51 / .14); }
 
-  /* El contenido no se ve hasta que la tarjeta se abre; GSAP lo muestra. */
   .final[data-animado] [data-item] { opacity: 0; visibility: hidden; }
-  /* Borde luminoso que gira: una capa con degradado cónico, recortada igual que la tarjeta pero 3px más grande. */
+
   @property --giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   .aro { display: none; }
   .final[data-animado] .aro { display: block; position: absolute; z-index: 1; inset: 0 0 -60px; background: conic-gradient(from var(--giro), #0f1c3d 0deg, #2f5fd0 150deg, #a9cafa 230deg, #ffffff 262deg, #a9cafa 295deg, #2f5fd0 330deg, #0f1c3d 360deg); animation: gira-aro 5s linear infinite; }
@@ -110,20 +104,12 @@ const escenas = [escena1, escena2, escena3, escena4, escena5, escena6, escena7, 
   @keyframes parpadeo { 50% { opacity: 0; } }
   .invita { max-width: 32rem; color: rgb(238 243 255 / .7); font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.55; text-wrap: balance; }
   .acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 1.75rem; margin-top: .5rem; }
-  .boton { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 1rem; min-height: 62px; padding-inline: 1.9rem .6rem; border-radius: 999px; background: linear-gradient(135deg, #fff, #e8efff); color: #0a1124; font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6), 0 18px 40px -16px rgb(63 120 255 / .55), 0 0 26px rgb(108 155 255 / .2); transition: translate 300ms var(--ease-out), scale 160ms var(--ease-out), box-shadow 300ms ease, color 300ms ease; }
-  .boton::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg, #548cff, #2f5fd0); clip-path: circle(0% at calc(100% - 2rem) 50%); transition: clip-path 520ms var(--ease-out); }
-  .boton::after { content: ""; position: absolute; inset: -50% auto -50% -45%; width: 30%; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .5), transparent); transform: translateX(-100%) skewX(-22deg); }
-  .boton:active { scale: .97; }
-  .rueda { display: inline-grid; overflow: hidden; padding-block: .08em; }
-  .rueda > span { grid-area: 1 / 1; transition: transform 320ms var(--ease-out); }
-  .rueda > span:last-child { transform: translateY(115%); }
-  .burbuja { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; overflow: hidden; border-radius: 50%; background: linear-gradient(145deg, var(--abrigo-claro), #2f5fd0); box-shadow: inset 0 1px 2px rgb(255 255 255 / .55), inset 0 -2px 4px rgb(19 51 130 / .3); color: #fff; }
-  .burbuja svg { grid-area: 1 / 1; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 320ms var(--ease-out); }
-  .burbuja svg:last-child { transform: translateX(-160%); }
+  .boton { display: inline-flex; align-items: center; gap: .7rem; min-height: 58px; padding-inline: 2rem 1.7rem; border-radius: 999px; background: #fff; color: #0a1124; font-size: 1.05rem; font-weight: 650; transition: background-color 220ms ease, box-shadow 220ms ease, transform 180ms var(--ease-out); }
+  .boton svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 220ms var(--ease-out); }
+  .boton:active { transform: scale(.97); }
   .enlace { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: #eef3ff; text-decoration: underline; text-decoration-color: rgb(238 243 255 / .4); text-underline-offset: .35em; }
   .boton:focus-visible, .enlace:focus-visible { outline: 2px solid var(--abrigo-claro); outline-offset: 3px; }
 
-  /* Cinta de capturas */
   .tira { position: relative; --cw: calc((100vw - 3rem) / 4); --alto: min(calc(var(--cw) * .75), 21rem); padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 7vw, 5rem); }
   .gl { display: none; position: absolute; left: 0; top: calc(var(--alto) * -0.6); width: 100%; height: calc(var(--alto) * 2.2); pointer-events: none; z-index: 1; }
   .tira[data-gl] .gl { display: block; }
@@ -141,7 +127,6 @@ const escenas = [escena1, escena2, escena3, escena4, escena5, escena6, escena7, 
   .derecho { right: 0; background: linear-gradient(to left, var(--surface-hero), transparent); }
   @media (max-width: 767px) { .tira { --cw: calc((100vw - 1.5rem) / 2); } }
 
-  /* Con JavaScript la tarjeta ocupa todo el escenario y se recorta; el contenido queda en una caja fija centrada. */
   .final[data-animado] .pista { height: 175svh; }
   .final[data-animado] .escenario { position: sticky; top: 0; height: 100svh; overflow: hidden; }
   .final[data-animado] .cabeza { position: absolute; inset: clamp(4.5rem, 10svh, 6rem) 0 auto; padding-block: 0; }
@@ -151,16 +136,11 @@ const escenas = [escena1, escena2, escena3, escena4, escena5, escena6, escena7, 
   .contenido { container-type: inline-size; }
 
   @media (hover: hover) and (pointer: fine) {
-    .boton:hover { translate: 0 -2px; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6), 0 22px 45px -14px rgb(63 120 255 / .8), 0 0 32px rgb(108 155 255 / .35); }
-    .boton:hover::after { transform: translateX(650%) skewX(-22deg); transition: transform 700ms ease; }
-    .boton:hover::before { clip-path: circle(150% at 85% 50%); }
-    .boton:hover .rueda > span:first-child { transform: translateY(-115%); }
-    .boton:hover .rueda > span:last-child { transform: translateY(0); }
-    .boton:hover .burbuja svg:first-child { transform: translateX(160%); }
-    .boton:hover .burbuja svg:last-child { transform: translateX(0); }
+    .boton:hover { background: var(--abrigo-crema); box-shadow: 0 14px 30px -14px rgb(169 202 250 / .7); }
+    .boton:hover svg { transform: translateX(4px); }
     .enlace:hover { text-decoration-color: var(--abrigo-claro); }
   }
-  @media (prefers-reduced-motion: reduce) { .aro, .escrito::after { animation: none; } .boton, .boton::before, .boton::after, .rueda > span, .burbuja svg { transition: none; } .boton::after { display: none; } .boton:hover { translate: none; } .boton:hover .rueda > span:first-child, .boton:hover .burbuja svg:first-child { transform: none; } .boton:hover .rueda > span:last-child { transform: translateY(115%); } .boton:hover .burbuja svg:last-child { transform: translateX(-160%); } }
+  @media (prefers-reduced-motion: reduce) { .aro, .escrito::after { animation: none; } .boton, .boton svg { transition: none; } }
 </style>
 
 <script>

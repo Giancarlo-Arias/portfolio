@@ -1,6 +1,5 @@
 import { gsap, onAstroPageLoad, prefersReducedMotion } from "./animation";
 
-/** Escribe y borra una lista de frases; solo avanza mientras la tarjeta está abierta. */
 const typewriter = (element: HTMLElement) => {
   const words: string[] = JSON.parse(element.dataset.escribeCierre ?? "[]");
   let word = 0;
@@ -38,7 +37,7 @@ const init = () => {
   if (cierre) cierre.dataset.animado = "true";
 
   ctx = gsap.context(() => {
-    // Texto que se enciende palabra por palabra mientras se recorre.
+
     if (texto) {
       const words = texto.querySelectorAll<HTMLElement>("[data-w]");
       gsap.fromTo(words, { color: "rgba(16,27,51,.16)" }, { color: (_i: number, el: HTMLElement) => (el.classList.contains("fuerte") ? "#2f5fd0" : "rgb(16,27,51)"), stagger: .1, ease: "none", scrollTrigger: { trigger: texto, start: "top 78%", end: "bottom 52%", scrub: .5, refreshPriority: -1 } });
@@ -51,7 +50,7 @@ const init = () => {
       const words = cierre.querySelectorAll<HTMLElement>("[data-palabra]");
       const items = cierre.querySelectorAll<HTMLElement>("[data-item]");
       if (!stage || !card) return;
-      // La tarjeta ocupa todo el escenario y solo se recorta con clip-path (como en la referencia): no cambia el layout.
+
       const proxy = { p: 0 };
       let from = [0, 0, 0, 0];
       let to = [0, 0, 0, 0];
@@ -91,7 +90,7 @@ const init = () => {
           },
         },
       });
-      // 1) La tarjeta crece desde estrecha hasta su tamaño final, cubriendo la marca; 2) la marca se apaga; 3) el contenido entra desenfocado.
+
       tl.to(proxy, { p: 1, ease: "power2.inOut", duration: .6, onUpdate: apply }, .05);
       tl.to(words, { opacity: 0, scale: .96, filter: "blur(6px)", duration: .3 }, .1);
       if (rule) tl.to(rule, { opacity: 0, duration: .25 }, .1);

@@ -1,4 +1,4 @@
-/** Prepara el lienzo decorativo; el DOM permanece visible hasta completar la carga. */
+
 export function initTiraGL(root: HTMLElement): (() => void) | null {
   const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = root.querySelector<HTMLCanvasElement>("canvas.gl");
