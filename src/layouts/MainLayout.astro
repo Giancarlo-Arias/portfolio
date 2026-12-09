@@ -51,19 +51,6 @@ const currentPath = Astro.url.pathname;
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <ClientRouter />
-    <script is:inline>
-      // Una recarga del inicio vuelve arriba; los enlaces con ancla siguen funcionando al navegar.
-      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-      const navigation = performance.getEntriesByType("navigation")[0];
-      const isHomeReload = navigation?.type === "reload" && /^\/(?:en\/?|)$/.test(location.pathname);
-      if (isHomeReload) {
-        if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
-        const goToTop = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-        goToTop();
-        document.addEventListener("DOMContentLoaded", goToTop, { once: true });
-        window.addEventListener("pageshow", goToTop, { once: true });
-      } else if (!location.hash) window.scrollTo(0, 0);
-    </script>
 </head>
 <body class="min-h-screen overflow-x-hidden bg-[var(--surface-page)] text-[var(--text-main)] antialiased">
     <a class="skip-link" href="#main-content">{messages.navigation.skipToContent}</a>

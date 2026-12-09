@@ -3,15 +3,11 @@ import jimnyPoster from "../assets/images/suzuki-jimny-poster.webp";
 import jimnyVideo from "../assets/video/suzuki-jimny.mp4";
 import alpha from "../assets/images/taller-alpha-poster.webp";
 import alphaVideo from "../assets/video/taller-alpha.mp4";
-import alphaPanel from "../assets/images/taller-alpha-dashboard.webp";
-import alphaKanban from "../assets/images/taller-alpha-kanban.webp";
+import alphaOrder from "../assets/images/taller-alpha-orden-generada.png";
 import restaurants from "../assets/images/pos-restaurantes-poster.webp";
 import restaurantsVideo from "../assets/video/pos-restaurantes.mp4";
-import restaurantsStock from "../assets/images/pos-restaurantes-inventario.webp";
-import restaurantsPhone from "../assets/images/pos-restaurantes-movil.webp";
+import restaurantsSite from "../assets/images/pos-restaurantes-site.webp";
 import posmovi from "../assets/images/posmovi-site.webp";
-import posmoviDesk from "../assets/images/posmovi-pos.webp";
-import posmoviPhone from "../assets/images/posmovi-movil.webp";
 import studyai from "../assets/images/studyai-poster.webp";
 import studyaiPhone from "../assets/images/studyai-movil-claro.webp";
 import studyaiReview from "../assets/images/studyai-revision.webp";
@@ -61,7 +57,7 @@ export const projects: Project[] = [
     description: { es: "Órdenes, operación e inventario para talleres automotrices.", en: "Orders, operations, and inventory for automotive workshops." },
     highlights: { es: ["Órdenes en un tablero con columnas configurables", "Panel de ventas, cuentas por cobrar y por pagar", "Órdenes por correo, WhatsApp y PDF"], en: ["Orders on a board with configurable columns", "Sales, receivables and payables dashboard", "Orders by email, WhatsApp and PDF"] },
     alt: { es: "Vista del sitio de Taller Alpha", en: "Taller Alpha website preview" },
-    href: "https://talleralpha.com/", image: alpha, recording: alphaVideo, shots: [alphaPanel, alphaKanban],
+    href: "https://talleralpha.com/", image: alpha, recording: alphaVideo, shots: [alphaOrder],
   },
   {
     slug: "pos-restaurantes", name: "POS Restaurantes", group: "sites",
@@ -69,7 +65,7 @@ export const projects: Project[] = [
     description: { es: "Ventas, inventario y operación conectados para restaurantes.", en: "Connected sales, inventory, and operations for restaurants." },
     highlights: { es: ["Inventario con existencias, mínimos, costo y precio", "Productos desde el teléfono, con escáner", "Ventas y operación en un mismo sistema"], en: ["Inventory with stock, minimums, cost and price", "Products from the phone, with scanner", "Sales and operations in one system"] },
     alt: { es: "Vista del sitio de POS Restaurantes", en: "POS Restaurantes website preview" },
-    href: "https://posrestaurantes.com/", image: restaurants, recording: restaurantsVideo, shots: [restaurantsStock, restaurantsPhone],
+    href: "https://posrestaurantes.com/", image: restaurants, recording: restaurantsVideo, shots: [restaurantsSite],
   },
   {
     slug: "posmovi", name: "Posmovi", group: "sites",
@@ -77,7 +73,7 @@ export const projects: Project[] = [
     description: { es: "Cobros y gestión comercial para distintos negocios.", en: "Payments and commercial management for different businesses." },
     highlights: { es: ["Caja con catálogo visual de productos", "Facturación desde computadora o teléfono", "Varias facturas abiertas a la vez"], en: ["Checkout with a visual product catalog", "Billing from computer or phone", "Several open invoices at once"] },
     alt: { es: "Vista del sitio de Posmovi", en: "Posmovi website preview" },
-    href: "https://posmovi.com/", image: posmovi, shots: [posmoviDesk, posmoviPhone],
+    href: "https://posmovi.com/", image: posmovi, shots: [posmovi],
   },
   {
     slug: "study-ai", name: "Study AI", group: "wip",

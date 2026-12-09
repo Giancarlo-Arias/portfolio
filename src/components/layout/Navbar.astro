@@ -2,9 +2,9 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { Image } from "astro:assets";
 import faceImage from "../../assets/images/profile/giancarlo-saco-abierto.png";
-import jacketImage from "../../assets/images/profile/giancarlo-recorte.webp";
-import suitImage from "../../assets/images/profile/giancarlo-traje.png";
 import studioImage from "../../assets/images/cierre-estudio.webp";
+import jimnyImage from "../../assets/images/suzuki-jimny-poster.webp";
+import studyImage from "../../assets/images/studyai-poster.webp";
 import { getMessages } from "../../i18n";
 import type { Locale, PageId } from "../../i18n/types";
 
@@ -28,10 +28,10 @@ const isActive = (href: string) => {
 
 // Una imagen por enlace; `person` encuadra la cara de los retratos recortados.
 const gallery = [
-  { image: faceImage, person: true },
-  { image: studioImage, person: false },
-  { image: jacketImage, person: true },
-  { image: suitImage, person: true },
+  { image: jimnyImage, person: false, position: "center" },
+  { image: studyImage, person: false, position: "70% center" },
+  { image: faceImage, person: true, position: "top" },
+  { image: studioImage, person: false, position: "78% center" },
 ];
 
 const links = [
@@ -105,7 +105,7 @@ const characters = (label: string) => Array.from(label);
     </svg>
     <div class="menu-layout">
       <div class="menu-gallery" aria-hidden="true">
-        {gallery.map(({ image, person }, index) => <div class:list={["menu-image", { "menu-portrait": person }]} data-image-index={index} style={`--i: ${index}`}><Image src={image} alt="" width={720} loading="lazy" /></div>)}
+        {gallery.map(({ image, person, position }, index) => <div class:list={["menu-image", { "menu-portrait": person }]} data-image-index={index} style={`--i: ${index}; --image-position: ${position}`}><Image src={image} alt="" width={720} loading="lazy" /></div>)}
       </div>
       <div class="menu-content">
         <nav aria-label={t.navigation.openMenu} class="menu-links">
@@ -287,7 +287,7 @@ const characters = (label: string) => Array.from(label);
   .menu-image { position: relative; overflow: hidden; aspect-ratio: 23 / 25; border-radius: 14px; background: linear-gradient(165deg, #e4edff, #a9cafa 55%, #2f5fd0); transform: translateY(var(--gallery-shift, 0px)); }
   .menu-image:nth-child(even) { transform: translateY(calc(-1.5rem - var(--gallery-shift, 0px))); }
   .menu-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: scale 600ms cubic-bezier(.23,1,.32,1); }
-  .menu-image:not(.menu-portrait) img { object-position: 78% center; }
+  .menu-image:not(.menu-portrait) img { object-position: var(--image-position, center); }
   .menu-portrait img { transform: scale(1.55); transform-origin: 50% 12%; }
   .menu-image::after { content: ""; position: absolute; inset: 0; background: #101b33; opacity: 0; pointer-events: none; transition: opacity 450ms cubic-bezier(.23,1,.32,1); }
   /* Al señalar un enlace, su imagen se acerca y las demás se atenúan. */

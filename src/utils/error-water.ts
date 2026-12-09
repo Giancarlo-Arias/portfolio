@@ -99,7 +99,6 @@ const initWater = () => {
     document.addEventListener("astro:before-swap", () => { abort.abort(); delete document.documentElement.dataset.tono; delete root.dataset.ready; }, { once: true, signal });
     return;
   }
-  root.dataset.webgl = "ready";
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
@@ -441,6 +440,7 @@ const initWater = () => {
     heightTexture.needsUpdate = true; uniforms.clock.value = time;
     renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera);
     renderer.setRenderTarget(null); renderer.clear(); renderer.render(composite, screenCamera);
+    root.dataset.webgl = "ready";
     const narrow = width < 700;
     if (link && !link.matches(":hover, :focus-visible")) {
       const x = narrow ? width * .5 : Math.min(width - 110, width / 2 + (floaters[0]?.radius ?? 90) * 4.55), y = narrow ? level + (height - level) * .44 : wave(x);
@@ -457,7 +457,12 @@ const initWater = () => {
     // Sacudir la ventana del navegador mueve el agua.
     const dx = window.screenX - screenX, dy = window.screenY - screenY; screenX = window.screenX; screenY = window.screenY;
     if (Math.abs(dx) + Math.abs(dy) > 2) { slosh(Math.max(-9, Math.min(9, dx * .14))); splash(width * .5, Math.max(-14, Math.min(14, dy * .3))); floaters.forEach((b) => { b.vx -= dx * .04; b.vy -= dy * .04; }); }
-    update(dt); draw(); frame = requestAnimationFrame(loop);
+    try {
+      update(dt); draw(); frame = requestAnimationFrame(loop);
+    } catch (error) {
+      delete root.dataset.webgl;
+      console.error("No se pudo dibujar el agua del 404:", error);
+    }
   };
   const point = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect(), x = event.clientX - rect.left, y = event.clientY - rect.top;

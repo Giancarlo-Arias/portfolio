@@ -132,28 +132,37 @@ const initProjectsStory = () => {
     // Carga, en orden de lectura: título, nombre, texto e índice mientras se descubre la ventana.
     if (window.scrollY < 40) {
       const name = titles[0]?.querySelector<HTMLElement>(".story-name");
-      if (name && !name.querySelector("i")) {
-        name.innerHTML = (name.textContent ?? "").trim().split(" ")
-          .map((word) => `<b>${[...word].map((char) => `<i>${char}</i>`).join("")}</b>`).join(" ");
-      }
       const windows = panels.map((panel) => panel.querySelector<HTMLElement>(".window"));
-      const intro = gsap.timeline({ delay: .1, defaults: { ease: "expo.out", duration: 1.1 } });
-      intro.from(".story-heading .word > span", { yPercent: 110, stagger: .07 }, 0)
-        .from(".story-eyebrow", { autoAlpha: 0, y: 12 }, .25);
+      const heading = section.querySelector<HTMLElement>(".story-heading");
+      const eyebrow = section.querySelector<HTMLElement>(".story-eyebrow");
       const type = titles[0]?.querySelector(".story-type");
-      if (type) intro.from(type, { autoAlpha: 0, x: -24 }, .3);
-      if (name) intro.from(name.querySelectorAll("i"), { yPercent: 120, stagger: .028 }, .35);
-      if (descs[0]) intro.from(descs[0], { autoAlpha: 0, y: 18 }, .6);
-      if (facts[0]) intro.from(facts[0].children, { autoAlpha: 0, y: 14, stagger: .08, duration: .8 }, .9);
-      intro.from(".story-nav li", { autoAlpha: 0, x: -22, stagger: .07, duration: .8 }, .7)
-        .from(".story-side > a", { autoAlpha: 0, y: 16, stagger: .08, duration: .8 }, 1);
-      if (windows[0]) {
-        intro.fromTo(windows[0], { clipPath: "inset(100% 0% 0% 0% round 22px)", y: 90 }, { clipPath: "inset(-12% -12% -12% -12% round 22px)", y: 0, duration: 1.35, ease: "expo.inOut", clearProps: "clipPath,transform" }, .15);
-      }
-      // Las de atrás salen de detrás de la primera, como al abrir una baraja.
-      windows.slice(1, 3).forEach((card, i) => {
-        if (card) intro.from(card, { x: () => -panels[0].offsetWidth * offset() * (i + 1), autoAlpha: 0, duration: 1, clearProps: "transform,opacity,visibility" }, 1.15 + i * .12);
-      });
+      const nav = section.querySelectorAll<HTMLElement>(".story-nav li");
+      const sideLinks = section.querySelectorAll<HTMLElement>(".story-side > a");
+
+      // Fijar los estados antes del primer fotograma evita que aparezcan ya terminados.
+      const textBlocks = [heading, eyebrow, type, name, descs[0], ...Array.from(facts[0]?.children ?? []), ...nav, ...sideLinks].filter((element): element is Element => !!element);
+      gsap.set(textBlocks, { autoAlpha: 0, x: -40 });
+      // Animar las ventanas, no los paneles que controla el recorrido de scroll.
+      const introWindows = windows.slice(0, 3).filter((card): card is HTMLElement => !!card);
+      gsap.set(introWindows, { autoAlpha: 0, y: 24, scale: .97, clipPath: "inset(0 100% 0 0 round 20px)", transformOrigin: "50% 50%" });
+      const intro = gsap.timeline({ paused: true, defaults: { ease: "power2.out", duration: .75 } });
+      // Cada bloque empieza después del anterior, con un pequeño solapamiento natural.
+      if (heading) intro.to(heading, { autoAlpha: 1, x: 0 }, 0);
+      if (eyebrow) intro.to(eyebrow, { autoAlpha: 1, x: 0 }, .45);
+      if (type) intro.to(type, { autoAlpha: 1, x: 0 }, .75);
+      if (name) intro.to(name, { autoAlpha: 1, x: 0 }, .95);
+      if (descs[0]) intro.to(descs[0], { autoAlpha: 1, x: 0 }, 1.3);
+      intro.to(nav, { autoAlpha: 1, x: 0, stagger: .085 }, 1.6);
+      if (facts[0]) intro.to(facts[0].children, { autoAlpha: 1, x: 0, stagger: .1 }, 1.85);
+      intro.to(sideLinks, { autoAlpha: 1, x: 0, stagger: .1 }, 2.05);
+      intro.to(introWindows, { y: 0, scale: 1, autoAlpha: 1, clipPath: "inset(0 0% 0 0 round 20px)", duration: 1.35, ease: "power2.inOut", stagger: .18, clearProps: "transform,transformOrigin,opacity,visibility,clipPath" }, .15);
+      // La transición de Astro puede tapar la página mientras se reproduce la entrada.
+      const transition = (document as Document & { activeViewTransition?: { finished: Promise<unknown> } | null }).activeViewTransition;
+      const startIntro = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (section.isConnected) intro.play();
+      }));
+      if (transition) void transition.finished.then(startIntro, startIntro);
+      else startIntro();
     }
 
     // La sección se fija y el cambio de tarjetas sigue el scroll de forma continua con ajuste suave al soltar.

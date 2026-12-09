@@ -21,7 +21,7 @@ const BAKED: Record<string, string> = { casco, lados, mueble, props };
 const SCREEN = { x: .02, y: 1.135, z: -.505, w: .41, h: .31 };
 
 /** Construye y administra el escritorio 3D por cada visita a la página. */
-const initDesk = () => {
+const initDeskScene = () => {
   const root = document.querySelector<HTMLElement>("[data-desk]");
   const canvas = root?.querySelector<HTMLCanvasElement>("canvas");
   if (!root || !canvas || root.dataset.ready) return;
@@ -32,9 +32,11 @@ const initDesk = () => {
   const controls = root.querySelector<HTMLElement>("[data-controls]");
   const tip = root.querySelector<HTMLElement>("[data-tip]");
   const fail = () => { if (loading) loading.hidden = true; if (controls) controls.hidden = true; if (fallback) fallback.hidden = false; };
+  const loadingTimeout = window.setTimeout(fail, 20000);
   let renderer: THREE.WebGLRenderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); }
   catch {
+    window.clearTimeout(loadingTimeout);
     fail();
     document.addEventListener("astro:before-swap", () => { delete document.documentElement.dataset.tono; delete root.dataset.ready; }, { once: true });
     return;
@@ -453,14 +455,16 @@ const initDesk = () => {
     });
     scene.add(gltf.scene);
     ready = true;
+    window.clearTimeout(loadingTimeout);
     if (loading) loading.hidden = true;
+    if (fallback) fallback.hidden = true;
     if (controls) controls.hidden = false;
     tick(performance.now() * .001);
     // Entrada: la cámara llega desde más atrás.
     fit(false);
     if (!still) { cameraPosition.add(new THREE.Vector3(-.5, .35, 1.4)); fit(true, 2.2); }
     resume();
-  }).catch(() => { if (!disposed) fail(); });
+  }).catch((error) => { window.clearTimeout(loadingTimeout); console.error("No se pudo cargar el escritorio 3D:", error); if (!disposed) fail(); });
 
   /* ---------- entrada del usuario ---------- */
   const hit = (event: PointerEvent) => {
@@ -502,7 +506,7 @@ const initDesk = () => {
   const sizes = new ResizeObserver(resize); sizes.observe(root);
   const intersection = new IntersectionObserver((entries) => { visible = entries[0]?.isIntersecting ?? false; resume(); }); intersection.observe(root);
   document.addEventListener("astro:before-swap", () => {
-    disposed = true; cancelAnimationFrame(frame); gsap.killTweensOf([cameraPosition, aim, lens.uniforms.blur]); abort.abort(); bloom.dispose(); lens.dispose(); output.dispose(); composer.dispose(); sizes.disconnect(); intersection.disconnect(); draco.dispose();
+    disposed = true; window.clearTimeout(loadingTimeout); cancelAnimationFrame(frame); gsap.killTweensOf([cameraPosition, aim, lens.uniforms.blur]); abort.abort(); bloom.dispose(); lens.dispose(); output.dispose(); composer.dispose(); sizes.disconnect(); intersection.disconnect(); draco.dispose();
     videos.forEach((video) => { video.pause(); video.removeAttribute("src"); video.load(); });
     scene.traverse((object) => {
       if (object instanceof THREE.Sprite) { object.material.dispose(); return; }
@@ -514,5 +518,17 @@ const initDesk = () => {
     delete document.documentElement.dataset.tono; delete root.dataset.ready;
   }, { once: true, signal });
   resize(); selectProject(0);
+};
+const initDesk = () => {
+  try {
+    initDeskScene();
+  } catch (error) {
+    console.error("No se pudo iniciar el escritorio 3D:", error);
+    const root = document.querySelector<HTMLElement>("[data-desk]");
+    const loading = root?.querySelector<HTMLElement>("[data-loading]");
+    const fallback = root?.querySelector<HTMLElement>("[data-fallback]");
+    if (loading) loading.hidden = true;
+    if (fallback) fallback.hidden = false;
+  }
 };
 onAstroPageLoad(initDesk);
