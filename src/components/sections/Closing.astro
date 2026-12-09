@@ -1,0 +1,182 @@
+---
+import { Image } from "astro:assets";
+import photo from "../../assets/images/profile/giancarlo-traje-camiseta.png";
+import escena1 from "../../assets/images/escenas/mockup-1.png";
+import escena2 from "../../assets/images/escenas/mockup-2.png";
+import escena3 from "../../assets/images/escenas/mockup-3-roca.png";
+import escena4 from "../../assets/images/escenas/mockup-4.png";
+import escena5 from "../../assets/images/escenas/mockup-5-macbook.png";
+import escena6 from "../../assets/images/escenas/mockup-6.png";
+import escena7 from "../../assets/images/escenas/mockup-7.png";
+import escena8 from "../../assets/images/escenas/mockup-8.png";
+import jimnyCaptura from "../../assets/images/suzuki-jimny-site.webp";
+import alphaCaptura from "../../assets/images/taller-alpha-orden-generada.png";
+import { getMessages } from "../../i18n";
+import { pageUrl } from "../../i18n/routes";
+import type { Locale } from "../../i18n/types";
+
+const locale = (Astro.currentLocale ?? "es") as Locale;
+const { about: t } = getMessages(locale);
+const brand = locale === "es" ? ["Desarrollo", "de Software"] : ["Software", "Development"];
+const rule = locale === "es" ? ["Aplicaciones web y móviles", "De la idea a producción"] : ["Web and mobile applications", "From idea to production"];
+const escenas = [escena1, escena2, escena3, escena4, escena5, escena6, escena7, escena8];
+---
+
+{/* Marca de texto. Una tarjeta estrecha, recortada con clip-path, se abre con el scroll hasta cubrir la marca y revela el contenido. */}
+<section class="final" data-cierre aria-labelledby="cierre-titulo">
+  <div class="pista">
+    <div class="escenario">
+      <div class="cabeza" data-cabeza>
+        <div class="marca" role="img" aria-label={brand.join(" ")}>
+          <span class="palabra" data-palabra aria-hidden="true">{brand.join(" ")}</span>
+        </div>
+        <p class="regla" data-regla><span>{rule[0]}</span><i></i><span>{rule[1]}</span></p>
+      </div>
+
+      <div class="aro" data-aro aria-hidden="true"></div>
+      <div class="tarjeta" data-tarjeta>
+        <div class="contenido" data-contenido>
+          <span class="avatar" data-item aria-hidden="true">
+            <Image src={photo} alt="" widths={[96, 192]} sizes="3rem" quality={85} loading="lazy" />
+          </span>
+          <h2 id="cierre-titulo" class="llamada" aria-label={`${t.closingIdea} ${t.closingLead} ${t.closingWords[0]}`}>
+            <span class="linea" data-item aria-hidden="true">{t.closingIdea}</span>
+            <span class="linea" data-item aria-hidden="true">{t.closingLead}{" "}<span class="ranura">
+              {t.closingWords.map((word) => <span class="fantasma">{word}</span>)}
+              <span class="escrito" data-escribe-cierre={JSON.stringify(t.closingWords)}>{t.closingWords[0]}</span>
+            </span></span>
+          </h2>
+          <p class="invita" data-item>{t.closingText}</p>
+          <div class="acciones" data-item>
+            <a class="boton" href={pageUrl(locale, "contact")}>
+              <span class="rueda"><span>{t.contactButton}</span><span aria-hidden="true">{t.contactButton}</span></span>
+              <span class="burbuja" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </span>
+            </a>
+            <a class="enlace" href={pageUrl(locale, "projects")}>{t.projectsLink}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* Cinta de capturas que avanza sola debajo de la tarjeta. */}
+  <div class="tira" data-tira aria-hidden="true">
+    <div class="visor">
+      <div class="carril">
+        {[...escenas, ...escenas].map((escena, index) => (
+          <div class="loseta">
+            <Image src={escena} alt="" widths={[640, 960]} sizes="(max-width: 767px) 50vw, 25vw" quality={80} loading="lazy" decoding="async" />
+            {index % escenas.length === 1 && <span class="pantalla pantalla-jimny" data-pantalla="jimny"><img src={jimnyCaptura.src} alt="" loading="lazy" /></span>}
+            {index % escenas.length === 3 && <span class="pantalla pantalla-alpha" data-pantalla="alpha"><img src={alphaCaptura.src} alt="" loading="lazy" /></span>}
+          </div>
+        ))}
+      </div>
+    </div>
+    <span class="borde izquierdo" aria-hidden="true"></span>
+    <span class="borde derecho" aria-hidden="true"></span>
+    <canvas class="gl" aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<style>
+  .final { --ease-out: cubic-bezier(.23, 1, .32, 1); position: relative; z-index: 2; background: var(--surface-hero); color: #eef3ff; overflow-x: clip; border-radius: 0 0 clamp(1.75rem, 4vw, 3rem) clamp(1.75rem, 4vw, 3rem); }
+  .cabeza { padding: clamp(3rem, 8vw, 5rem) clamp(1.25rem, 4vw, 2.5rem) 2rem; color: var(--text-main); }
+  .marca { display: flex; justify-content: center; max-width: 90rem; margin-inline: auto; font-size: clamp(2rem, 8.4vw, 9.5rem); font-weight: 600; letter-spacing: -.055em; line-height: 1; white-space: nowrap; }
+  .palabra { display: block; will-change: translate, opacity; }
+  .regla { display: flex; align-items: center; gap: 1.25rem; max-width: 90rem; margin: clamp(.8rem, 1.6vw, 1.6rem) auto 0; color: var(--text-main); font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .regla i { flex: 1; height: 1px; background: rgb(16 27 51 / .14); }
+
+  /* El contenido no se ve hasta que la tarjeta se abre; GSAP lo muestra. */
+  .final[data-animado] [data-item] { opacity: 0; visibility: hidden; }
+  /* Borde luminoso que gira: una capa con degradado cónico, recortada igual que la tarjeta pero 3px más grande. */
+  @property --giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  .aro { display: none; }
+  .final[data-animado] .aro { display: block; position: absolute; z-index: 1; inset: 0 0 -60px; background: conic-gradient(from var(--giro), #0f1c3d 0deg, #2f5fd0 150deg, #a9cafa 230deg, #ffffff 262deg, #a9cafa 295deg, #2f5fd0 330deg, #0f1c3d 360deg); animation: gira-aro 5s linear infinite; }
+  @keyframes gira-aro { to { --giro: 360deg; } }
+  .tarjeta { position: relative; z-index: 2; width: min(100% - 1.5rem, 76rem); min-height: min(34rem, 80svh); margin: 1rem auto 0; overflow: hidden; border-radius: 2.5rem; background: radial-gradient(56rem 24rem at 50% 14%, rgb(47 95 208 / .6), transparent 70%), radial-gradient(40rem 20rem at 80% 88%, rgb(99 140 240 / .35), transparent 70%), radial-gradient(34rem 18rem at 12% 80%, rgb(99 102 241 / .25), transparent 70%), linear-gradient(rgb(238 243 255 / .05) 1px, transparent 0) 50% 0 / 80px 80px, linear-gradient(90deg, rgb(238 243 255 / .05) 1px, transparent 0) 50% 0 / 80px 80px, #0a1124; text-align: center; }
+  .contenido { display: grid; justify-items: center; align-content: center; gap: 1.1rem; min-height: inherit; padding: 3rem clamp(1.25rem, 5vw, 4rem); }
+  .avatar { display: grid; width: 3.25rem; height: 3.25rem; overflow: hidden; border: 2px solid rgb(238 243 255 / .25); border-radius: 50%; background: radial-gradient(circle at 50% 70%, var(--abrigo-claro), #1b3a8a 80%); }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; scale: 1.25; transform-origin: 50% 20%; }
+  .llamada { font-size: clamp(2.2rem, 7.6cqi, 5.6rem); font-weight: 600; letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
+  .linea { display: block; white-space: nowrap; }
+  .ranura { display: inline-grid; vertical-align: bottom; text-align: start; }
+  .ranura > * { grid-area: 1 / 1; justify-self: start; }
+  .fantasma { visibility: hidden; }
+  .escrito { color: var(--abrigo-claro); }
+  .escrito::after { content: ""; display: inline-block; width: .05em; height: .8em; margin-left: .06em; translate: 0 .06em; background: var(--abrigo-claro); animation: parpadeo 1s steps(1) infinite; }
+  @keyframes parpadeo { 50% { opacity: 0; } }
+  .invita { max-width: 32rem; color: rgb(238 243 255 / .7); font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.55; text-wrap: balance; }
+  .acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 1.75rem; margin-top: .5rem; }
+  .boton { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 1rem; min-height: 62px; padding-inline: 1.9rem .6rem; border-radius: 999px; background: linear-gradient(135deg, #fff, #e8efff); color: #0a1124; font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6), 0 18px 40px -16px rgb(63 120 255 / .55), 0 0 26px rgb(108 155 255 / .2); transition: translate 300ms var(--ease-out), scale 160ms var(--ease-out), box-shadow 300ms ease, color 300ms ease; }
+  .boton::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg, #548cff, #2f5fd0); clip-path: circle(0% at calc(100% - 2rem) 50%); transition: clip-path 520ms var(--ease-out); }
+  .boton::after { content: ""; position: absolute; inset: -50% auto -50% -45%; width: 30%; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .5), transparent); transform: translateX(-100%) skewX(-22deg); }
+  .boton:active { scale: .97; }
+  .rueda { display: inline-grid; overflow: hidden; padding-block: .08em; }
+  .rueda > span { grid-area: 1 / 1; transition: transform 320ms var(--ease-out); }
+  .rueda > span:last-child { transform: translateY(115%); }
+  .burbuja { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; overflow: hidden; border-radius: 50%; background: linear-gradient(145deg, var(--abrigo-claro), #2f5fd0); box-shadow: inset 0 1px 2px rgb(255 255 255 / .55), inset 0 -2px 4px rgb(19 51 130 / .3); color: #fff; }
+  .burbuja svg { grid-area: 1 / 1; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 320ms var(--ease-out); }
+  .burbuja svg:last-child { transform: translateX(-160%); }
+  .enlace { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: #eef3ff; text-decoration: underline; text-decoration-color: rgb(238 243 255 / .4); text-underline-offset: .35em; }
+  .boton:focus-visible, .enlace:focus-visible { outline: 2px solid var(--abrigo-claro); outline-offset: 3px; }
+
+  /* Cinta de capturas */
+  .tira { position: relative; --cw: calc((100vw - 3rem) / 4); --alto: min(calc(var(--cw) * .75), 21rem); padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 7vw, 5rem); }
+  .gl { display: none; position: absolute; left: 0; top: calc(var(--alto) * -0.6); width: 100%; height: calc(var(--alto) * 2.2); pointer-events: none; z-index: 1; }
+  .tira[data-gl] .gl { display: block; }
+  .tira[data-gl] :is(.visor, .borde) { visibility: hidden; }
+  .visor { overflow-x: clip; perspective: 1100px; }
+  .carril { display: flex; width: max-content; transform-style: preserve-3d; will-change: transform; }
+  .loseta { position: relative; flex: none; width: var(--cw); height: var(--alto); margin-inline-end: .75rem; overflow: hidden; transform-origin: center; will-change: transform; }
+  .loseta :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .pantalla { position: absolute; overflow: hidden; display: block; }
+  .pantalla-jimny { left: 21.2%; top: 19.3%; width: 57.5%; height: 65.7%; }
+  .pantalla-alpha { left: 19.3%; top: 18.1%; width: 61.3%; height: 50.2%; }
+  .pantalla :global(img) { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; }
+  .borde { position: absolute; z-index: 1; top: 0; bottom: 0; width: 12%; pointer-events: none; }
+  .izquierdo { left: 0; background: linear-gradient(to right, var(--surface-hero), transparent); }
+  .derecho { right: 0; background: linear-gradient(to left, var(--surface-hero), transparent); }
+  @media (max-width: 767px) { .tira { --cw: calc((100vw - 1.5rem) / 2); } }
+
+  /* Con JavaScript la tarjeta ocupa todo el escenario y se recorta; el contenido queda en una caja fija centrada. */
+  .final[data-animado] .pista { height: 175svh; }
+  .final[data-animado] .escenario { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .final[data-animado] .cabeza { position: absolute; inset: clamp(4.5rem, 10svh, 6rem) 0 auto; padding-block: 0; }
+  .final[data-animado] .tarjeta { position: absolute; inset: 0 0 -60px; width: auto; min-height: 0; margin: 0; border-radius: 0; will-change: clip-path; }
+  .final[data-animado] .contenido { position: absolute; top: var(--t1, 8svh); left: 50%; translate: -50% 0; width: var(--w1, 72rem); height: var(--h1, 80svh); min-height: 0; padding-block: 0; }
+  .final[data-animado] .linea, .final[data-animado] .avatar, .final[data-animado] .invita, .final[data-animado] .acciones { will-change: opacity, translate, filter; }
+  .contenido { container-type: inline-size; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .boton:hover { translate: 0 -2px; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6), 0 22px 45px -14px rgb(63 120 255 / .8), 0 0 32px rgb(108 155 255 / .35); }
+    .boton:hover::after { transform: translateX(650%) skewX(-22deg); transition: transform 700ms ease; }
+    .boton:hover::before { clip-path: circle(150% at 85% 50%); }
+    .boton:hover .rueda > span:first-child { transform: translateY(-115%); }
+    .boton:hover .rueda > span:last-child { transform: translateY(0); }
+    .boton:hover .burbuja svg:first-child { transform: translateX(160%); }
+    .boton:hover .burbuja svg:last-child { transform: translateX(0); }
+    .enlace:hover { text-decoration-color: var(--abrigo-claro); }
+  }
+  @media (prefers-reduced-motion: reduce) { .aro, .escrito::after { animation: none; } .boton, .boton::before, .boton::after, .rueda > span, .burbuja svg { transition: none; } .boton::after { display: none; } .boton:hover { translate: none; } .boton:hover .rueda > span:first-child, .boton:hover .burbuja svg:first-child { transform: none; } .boton:hover .rueda > span:last-child { transform: translateY(115%); } .boton:hover .burbuja svg:last-child { transform: translateX(-160%); } }
+</style>
+
+<script>
+  import "../../utils/seccion-animation";
+  import { onAstroPageLoad } from "../../utils/animation";
+  import { initTira } from "../../utils/tira-animation";
+
+  onAstroPageLoad(() => {
+    document.querySelectorAll<HTMLElement>("[data-tira]").forEach((root) => {
+      if (root.dataset.motionReady === "true") return;
+      root.dataset.motionReady = "true";
+      const cleanup = initTira(root);
+      document.addEventListener("astro:before-swap", () => {
+        cleanup();
+        delete root.dataset.motionReady;
+      }, { once: true });
+    });
+  });
+</script>

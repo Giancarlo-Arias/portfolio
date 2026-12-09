@@ -1,0 +1,82 @@
+---
+import { Image } from "astro:assets";
+import { groupLabels, projects, type ProjectGroup } from "../../data/projects";
+import { getMessages } from "../../i18n";
+import { pageUrl } from "../../i18n/routes";
+import type { Locale } from "../../i18n/types";
+
+const locale = (Astro.currentLocale ?? "es") as Locale;
+const t = getMessages(locale).projects;
+const list = projects.map((project) => ({ ...project, name: project.localName?.[locale] ?? project.name }));
+const groups: ProjectGroup[] = ["sites", "wip"];
+---
+
+<div class="proyectos">
+  <header>
+    <h1>{t.heading}</h1>
+    <p>{t.intro}</p>
+    <nav aria-label={t.nav}>
+      {groups.map((group) => (
+        <div>
+          <p>{groupLabels[locale][group]}</p>
+          <ul>{list.filter((project) => project.group === group).map((project) => <li><a href={`#${project.slug}`}>{project.name}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+  </header>
+
+  {list.map((project, index) => (
+    <article id={project.slug} aria-labelledby={`${project.slug}-nombre`}>
+      <div class="info">
+        <p class="tipo">{project.type[locale]}</p>
+        <h2 id={`${project.slug}-nombre`}>{project.name}</h2>
+        <p class="resumen">{project.description[locale]}</p>
+        {project.highlights[locale].length > 0 && <ul>{project.highlights[locale].map((item) => <li>{item}</li>)}</ul>}
+        {project.stack && <p class="stack">{project.stack}</p>}
+        {project.href && <a class="abrir" href={project.href} target="_blank" rel="noopener noreferrer">{t.visit}<span class="sr-only">: {project.name}</span> <span aria-hidden="true">↗&#xFE0E;</span></a>}
+      </div>
+      <div class="capturas">
+        {project.shots.length === 0 && <p class="pronto">{groupLabels[locale].wip}</p>}
+        {project.shots.map((shot, i) => (
+          <Image src={shot} alt={`${t.shot} ${project.name} (${i + 1})`} widths={[640, 960, 1440]} sizes="(min-width: 900px) 46rem, 92vw" loading={index === 0 ? "eager" : "lazy"} />
+        ))}
+      </div>
+    </article>
+  ))}
+
+  <footer>
+    <a href={pageUrl(locale, "home")}>{t.back}</a>
+    <a class="principal" href={pageUrl(locale, "contact")}>{t.contact}</a>
+  </footer>
+</div>
+
+<style>
+  .proyectos { max-width: 78rem; margin: 0 auto; padding: clamp(7rem, 16svh, 10rem) clamp(1.25rem, 4vw, 2.5rem) 3rem; }
+  h1 { font-size: clamp(3rem, 10vw, 8rem); font-weight: 700; letter-spacing: -.055em; line-height: .95; }
+  header > p { margin-top: 1rem; color: var(--text-muted); font-size: 1.15rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 2rem 4rem; margin-top: 2.5rem; }
+  nav p { color: var(--text-muted); font-size: .8rem; font-weight: 600; }
+  nav ul { display: flex; flex-wrap: wrap; column-gap: 1.25rem; list-style: none; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-color: rgb(23 24 28 / .25); text-underline-offset: .35em; }
+
+  article { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; margin-top: clamp(4rem, 11svh, 7rem); padding-top: clamp(2.5rem, 6svh, 3.5rem); border-top: 1px solid rgb(23 24 28 / .14); scroll-margin-top: 6rem; }
+  .info { position: sticky; top: 7rem; }
+  .tipo { color: var(--text-muted); font-size: .85rem; font-weight: 600; }
+  h2 { margin-top: .4rem; font-size: clamp(2.2rem, 4vw, 3.4rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.02; }
+  .resumen { margin-top: 1rem; font-size: 1.1rem; line-height: 1.6; }
+  .info ul { margin-top: 1.5rem; list-style: none; }
+  .info li { padding: .7rem 0; border-top: 1px solid rgb(23 24 28 / .1); color: var(--text-muted); line-height: 1.45; }
+  .stack { margin-top: 1rem; font-size: .85rem; font-weight: 600; }
+  .abrir, .principal { display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; padding: 0 1.4rem; border-radius: 999px; background: #17181c; color: #fff; font-weight: 700; }
+  .abrir { margin-top: 1.5rem; }
+  .capturas { display: grid; gap: 1.25rem; min-width: 0; }
+  .pronto { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 20px; background: #101b33; color: #a9cafa; font-weight: 700; }
+  .capturas img { width: 100%; height: auto; border-radius: 20px; background: #f1f0ec; }
+
+  footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: clamp(4rem, 11svh, 7rem); }
+  footer a:first-child { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: .35em; }
+  a:focus-visible { outline: 2px solid #2456c9; outline-offset: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 899px) { article { grid-template-columns: minmax(0, 1fr); } .info { position: static; } }
+</style>

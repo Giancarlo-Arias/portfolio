@@ -1,4 +1,4 @@
-/** Combina el ciclo del casco con la estela de una mascara de fluido. */
+/** Combina el ciclo de la mascara aracnida con la estela de una mascara de fluido. */
 export function createHeroCasco(root: HTMLElement, _hero: HTMLElement, media: HTMLElement, canvas: HTMLCanvasElement) {
   const context = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true });
   const source = canvas.dataset.casco, meshSource = canvas.dataset.malla;
@@ -22,7 +22,7 @@ export function createHeroCasco(root: HTMLElement, _hero: HTMLElement, media: HT
     }
     void main(){
       float x=uv.x, y=1.-uv.y, t=mod(cycle,10.8);
-      vec2 cascoUV=vec2(.47+(x-.47)/.90,uv.y);
+      vec2 cascoUV=uv;
       if(cascoUV.x<0. || cascoUV.x>1.) { gl_FragColor=vec4(0.); return; }
       vec4 solid=sampleImage(helmet,cascoUV), wire=sampleImage(mesh,cascoUV);
       float ghost=0.;
@@ -34,17 +34,8 @@ export function createHeroCasco(root: HTMLElement, _hero: HTMLElement, media: HT
         float reveal=1.-smoothstep(front-.02,front+.02,y);
         ghost=reveal*(1.-smoothstep(1.8,2.6,phase));
       }
-      float alphaEdge=0.;
-      vec2 px=vec2(.002, .0015);
-      alphaEdge=max(alphaEdge,abs(solid.a-sampleImage(helmet,cascoUV+vec2(px.x,0.)).a));
-      alphaEdge=max(alphaEdge,abs(solid.a-sampleImage(helmet,cascoUV-vec2(px.x,0.)).a));
-      alphaEdge=max(alphaEdge,abs(solid.a-sampleImage(helmet,cascoUV+vec2(0.,px.y)).a));
-      alphaEdge=max(alphaEdge,abs(solid.a-sampleImage(helmet,cascoUV-vec2(0.,px.y)).a));
-      vec3 gris=vec3(.299,.587,.114);
-      float detalle=abs(dot(sampleImage(helmet,cascoUV+vec2(px.x,0.)).rgb-sampleImage(helmet,cascoUV-vec2(px.x,0.)).rgb,gris))
-        +abs(dot(sampleImage(helmet,cascoUV+vec2(0.,px.y)).rgb-sampleImage(helmet,cascoUV-vec2(0.,px.y)).rgb,gris));
-      detalle=smoothstep(.05,.3,detalle)*solid.a;
-      float glassA=ghost*clamp(wire.a*.18+solid.a*.03+alphaEdge*.08+detalle*.015,0.,.22);
+      // El esqueleto solo dibuja la malla: la silueta de la capa incluye el parche que tapa el pelo.
+      float glassA=ghost*clamp(wire.a*.42,0.,.42);
       vec3 glass=vec3(.55);
       float bands=0., edge=0.;
       if(t>=5.2 && t<10.3){
@@ -96,7 +87,7 @@ export function createHeroCasco(root: HTMLElement, _hero: HTMLElement, media: HT
     let pending: { a: [number, number]; b: [number, number]; radius: number } | null = null;
     let pointer: [number, number] | null = null;
     const images = [new Image(), new Image()];
-    const allowed = () => visible && root.dataset.heroEffects !== "off" && !document.hidden && document.documentElement.dataset.intro !== "play" && !lost && !disposed;
+    const allowed = () => visible && root.dataset.heroEffects !== "off" && !document.hidden && !lost && !disposed;
     const schedule = () => { if (!frame && allowed() && loaded === 2) frame = requestAnimationFrame(render); };
     const stop = () => { cancelAnimationFrame(frame); frame = 0; last = 0; pointer = null; pending = null; };
     const maskAttr = gl.getAttribLocation(maskProgram,"p"), finalAttr = gl.getAttribLocation(finalProgram,"p");
@@ -129,7 +120,6 @@ export function createHeroCasco(root: HTMLElement, _hero: HTMLElement, media: HT
     const resize = () => { const dpr=Math.min(devicePixelRatio || 1,1.5); canvas.width=Math.max(1,Math.round(media.clientWidth*dpr)); canvas.height=Math.max(1,Math.round(media.clientHeight*dpr)); };
     const sizes = new ResizeObserver(resize); sizes.observe(media); resize();
     const views = new IntersectionObserver((entries) => { visible=entries.some((e) => e.isIntersecting); if (visible) schedule(); else stop(); }); views.observe(root);
-    const intro = new MutationObserver(() => { if (document.documentElement.dataset.intro === "play") cycle=0; if (allowed()) schedule(); else stop(); }); intro.observe(document.documentElement,{attributes:true,attributeFilter:["data-intro"]});
     const state = new MutationObserver(() => { if (allowed()) schedule(); else stop(); }); state.observe(root,{attributes:true,attributeFilter:["data-hero-effects"]});
     media.addEventListener("pointermove",(event) => { const rect=media.getBoundingClientRect(); if (!rect.width || !rect.height) return; const next: [number,number]=[(event.clientX-rect.left)/rect.width,1-(event.clientY-rect.top)/rect.height]; if (pointer) { const speed=Math.hypot(next[0]-pointer[0],next[1]-pointer[1]); pending={a:pointer,b:next,radius:Math.min(.095,.048+speed*.45)}; } pointer=next; schedule(); },{signal:abort.signal});
     media.addEventListener("pointerleave",() => { pointer=null; },{signal:abort.signal});
@@ -137,7 +127,7 @@ export function createHeroCasco(root: HTMLElement, _hero: HTMLElement, media: HT
     document.addEventListener("visibilitychange",() => { if (allowed()) schedule(); else stop(); },{signal:abort.signal});
     canvas.addEventListener("webglcontextlost",(event) => { event.preventDefault(); lost=true; stop(); },{signal:abort.signal});
     let replacement: (() => void) | null = null;
-    const cleanup = () => { if (disposed) return; disposed=true; abort.abort(); stop(); sizes.disconnect(); views.disconnect(); intro.disconnect(); state.disconnect(); images.forEach((image) => { image.onload=null; }); textures.forEach((t) => gl.deleteTexture(t)); buffers.forEach((f) => gl.deleteFramebuffer(f)); programs.forEach((p) => gl.deleteProgram(p)); shaders.forEach((s) => gl.deleteShader(s)); gl.deleteBuffer(quad); };
+    const cleanup = () => { if (disposed) return; disposed=true; abort.abort(); stop(); sizes.disconnect(); views.disconnect(); state.disconnect(); images.forEach((image) => { image.onload=null; }); textures.forEach((t) => gl.deleteTexture(t)); buffers.forEach((f) => gl.deleteFramebuffer(f)); programs.forEach((p) => gl.deleteProgram(p)); shaders.forEach((s) => gl.deleteShader(s)); gl.deleteBuffer(quad); };
     canvas.addEventListener("webglcontextrestored",() => { cleanup(); replacement = createHeroCasco(root, _hero, media, canvas); },{signal:abort.signal});
     return () => { cleanup(); replacement?.(); };
   } catch {

@@ -9,6 +9,8 @@ import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
+  // Vercel entrega el dominio de producción al compilar; sin él no se emiten URL absolutas.
+  site: process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined,
   output: 'server',
   adapter: vercel(),
   i18n: {

@@ -1,0 +1,31 @@
+---
+import { getMessages } from "../../i18n";
+import type { Locale } from "../../i18n/types";
+
+const locale = (Astro.currentLocale ?? "es") as Locale;
+const { about: t } = getMessages(locale);
+// Las partes entre *asteriscos* se resaltan en negrita y azul; el resto va en peso ligero.
+const plain = t.followText.replaceAll("*", "");
+const words = t.followText.split(/(\*[^*]+\*)/).filter(Boolean).flatMap((part) => {
+  const strong = part.startsWith("*");
+  return part.replaceAll("*", "").split(" ").filter(Boolean).map((word) => ({ word, strong }));
+});
+---
+
+{/* Texto grande cuyas palabras se encienden una a una con el scroll. */}
+<section class="seguimiento" data-seguimiento>
+  <p class="texto" aria-label={plain}>
+    {words.map(({ word, strong }) => <span class:list={["w", { fuerte: strong }]} data-w aria-hidden="true">{word}{" "}</span>)}
+  </p>
+</section>
+
+<script>import "../../utils/seccion-animation";</script>
+
+<style>
+  .seguimiento { padding: clamp(2.5rem, 6svh, 4.5rem) clamp(1.25rem, 4vw, 2.5rem) clamp(2rem, 5svh, 4rem); background: var(--surface-hero); }
+  .texto { max-width: 60rem; margin-inline: auto; font-size: clamp(1.7rem, 3.8vw, 3.2rem); font-weight: 300; letter-spacing: -.03em; line-height: 1.22; text-wrap: balance; color: var(--text-main); }
+  .w { display: inline; }
+  .fuerte { font-weight: 700; }
+  /* Con JavaScript las palabras arrancan apagadas y se encienden al pasar. */
+  :global([data-animado-texto]) .w { color: rgb(16 27 51 / .16); }
+</style>

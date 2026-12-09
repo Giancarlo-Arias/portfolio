@@ -1,94 +1,542 @@
-﻿---
+---
+import { Image } from "astro:assets";
+import photo from "../../assets/images/profile/giancarlo-traje.png";
 import { getMessages } from "../../i18n";
+import { pageUrl } from "../../i18n/routes";
 import type { Locale } from "../../i18n/types";
 
 const locale = (Astro.currentLocale ?? "es") as Locale;
-const t = getMessages(locale).home;
-const systemTitle = locale === "es" ? "De una idea a un sistema" : "From an idea to a system";
-const systemDetail = locale === "es" ? "Cada capa conversa con la siguiente." : "Each layer informs the next.";
-const layers = locale === "es"
-  ? [
-      { label: "Producto", position: "left-[7%] top-[17%]" },
-      { label: "Interfaces", position: "right-[5%] top-[29%]" },
-      { label: "Servicios", position: "bottom-[16%] left-[13%]" },
-      { label: "Datos", position: "bottom-[8%] right-[16%]" },
-    ]
-  : [
-      { label: "Product", position: "left-[7%] top-[17%]" },
-      { label: "Interfaces", position: "right-[5%] top-[29%]" },
-      { label: "Services", position: "bottom-[16%] left-[13%]" },
-      { label: "Data", position: "bottom-[8%] right-[16%]" },
-    ];
-const capabilities = locale === "es"
-  ? [
-      ["Frontend", "Astro · React · Next.js"],
-      ["Backend", ".NET · Python · FastAPI"],
-      ["Entrega", "APIs · Automatización · Rendimiento"],
-    ]
-  : [
-      ["Frontend", "Astro · React · Next.js"],
-      ["Backend", ".NET · Python · FastAPI"],
-      ["Delivery", "APIs · Automation · Performance"],
-    ];
+const { home, about: t } = getMessages(locale);
+// Un icono por etapa, en el mismo orden del recorrido.
+// Un color propio por paso.
+const colores = ["#38bdf8", "#a78bfa", "#34d399", "#fbbf24", "#fb7185"];
+const posiciones = [[77.8, 21.2], [29.2, 39.1], [72.2, 56.4], [29.2, 71.8], [73.6, 85.3]];
+// Iconos ilustrados (cuerpo claro, contorno oscuro y un acento de color propio); cada uno hace un gesto al llegar la línea.
+const icons = [
+  `<circle class="pi-glow" cx="60" cy="50" r="38"/><g class="pi-rays as"><path d="M60 6v10M24 20l7 7M96 20l-7 7M12 50h10M98 50h10"/></g><path class="b" d="M60 24c-15 0-26 11-26 26 0 9 4 15 9 20 3 3 5 7 5 11v4h24v-4c0-4 2-8 5-11 5-5 9-11 9-20 0-15-11-26-26-26Z"/><path class="ln" d="M53 72c0-8 3-14 7-18 4 4 7 10 7 18"/><rect class="a" x="47" y="85" width="26" height="9" rx="2"/><rect class="a" x="50" y="94" width="20" height="8" rx="3"/>`,
+  `<rect class="b" x="12" y="22" width="72" height="68" rx="8"/><path class="a" d="M12 30a8 8 0 0 1 8-8h56a8 8 0 0 1 8 8v10H12z"/><rect class="a" x="24" y="52" width="26" height="24" rx="4"/><path class="ln" d="M58 54h16M58 64h16M58 74h9"/><g class="pi-pencil"><path class="a" d="M78 86L100 48l12 7-22 38z"/><path class="b" d="M78 86l12 7-16 9z"/></g>`,
+  `<rect class="b" x="10" y="24" width="100" height="74" rx="9"/><path class="a" d="M10 33a9 9 0 0 1 9-9h82a9 9 0 0 1 9 9v8H10z"/><circle class="b" cx="22" cy="33" r="2.600"/><circle class="b" cx="31" cy="33" r="2.600"/><circle class="b" cx="40" cy="33" r="2.600"/><path class="as pi-link" d="M46 60l-12 12 12 12"/><path class="as pi-link pi-link-2" d="M74 60l12 12-12 12"/><path class="ln pi-cursor" d="M65 58L55 86"/>`,
+  `<path class="b" d="M60 10l38 14v26c0 25-16 44-38 54C38 94 22 75 22 50V24z"/><path class="a2" d="M60 10v94c22-10 38-29 38-54V24z"/><path class="ln" d="M60 10l38 14v26c0 25-16 44-38 54C38 94 22 75 22 50V24z"/><path class="as pi-check" d="M42 58l14 14 26-30"/>`,
+  `<g class="pi-puffs"><circle class="b" cx="44" cy="110" r="6"/><circle class="b" cx="76" cy="110" r="6"/><circle class="b" cx="60" cy="114" r="5"/></g><g class="pi-rocket"><path class="a" d="M42 70L24 88l4-22 14-14z"/><path class="a" d="M78 70l18 18-4-22-14-14z"/><path class="pi-flame a" d="M52 84h16l-8 24z"/><path class="b" d="M60 8c16 12 22 34 18 62H42C38 42 44 20 60 8z"/><circle class="a" cx="60" cy="40" r="8"/><path class="a" d="M46 70h28l-4 14H50z"/></g>`,
+];
+// Textos de ejemplo de las vistas previas (decorativas).
+const demo = {
+  es: { nav: ["Inicio", "Servicios", "Contacto"], headline: "Tu negocio en línea", cta: "Reservar", orders: "Pedidos de hoy", states: ["Listo", "En preparación", "Nuevo"], order: "Pedido", alert: "Nuevo pedido recibido", endpoint: "/api/pedidos", field: ["estado", "listo"], assistant: "Asistente de documentos", file: "manual-garantia.pdf", question: "¿Cuánto dura la garantía?", answer: "12 meses desde la entrega del equipo.", source: "Fuente: manual-garantia.pdf, pág. 4", labels: ["Web", "Móvil", "APIs", "IA"] },
+  en: { nav: ["Home", "Services", "Contact"], headline: "Your business online", cta: "Book now", orders: "Today’s orders", states: ["Ready", "Preparing", "New"], order: "Order", alert: "New order received", endpoint: "/api/orders", field: ["status", "ready"], assistant: "Document assistant", file: "warranty-manual.pdf", question: "How long is the warranty?", answer: "12 months from the delivery date.", source: "Source: warranty-manual.pdf, p. 4", labels: ["Web", "Mobile", "APIs", "AI"] },
+}[locale];
+// Piezas del gráfico: posición del nodo, curva hasta el centro y su icono.
+const nodos = [
+  { x: 84, y: 78, d: "M280 200 C200 200 200 78 118 78", icon: "M-17 -13h34v26h-34zM-17 -6h34M-12 -9.500h.1M-8 -9.500h.1" },
+  { x: 476, y: 78, d: "M280 200 C360 200 360 78 442 78", icon: "M-9 -17h18a2 2 0 0 1 2 2v30a2 2 0 0 1-2 2h-18a2 2 0 0 1-2-2v-30a2 2 0 0 1 2-2zM-3 12h6" },
+  { x: 84, y: 322, d: "M280 200 C200 200 200 322 118 322", icon: "M-8 -15c-8 0-3 13-10 15 7 2 2 15 10 15M8 -15c8 0 3 13 10 15-7 2-2 15-10 15" },
+  { x: 476, y: 322, d: "M280 200 C360 200 360 322 442 322", icon: "M0 -17l4.500 12.500L17 0 4.500 4.500 0 17l-4.500-12.500L-17 0l12.500-4.500z" },
+];
 ---
 
-<section id="about" data-about class="about-surface relative overflow-hidden px-6 py-24 text-[var(--text-main)] md:py-32 lg:px-10">
-  <div class="mx-auto max-w-7xl 2xl:max-w-[110rem]">
-    <header data-about-intro class="grid gap-10 border-b border-[var(--text-main)]/15 pb-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(20rem,.7fr)] lg:items-end">
-      <h2 class="max-w-[9ch] text-[clamp(3.8rem,8.4vw,8.5rem)] font-semibold leading-[.82] tracking-[-.04em]">{t.aboutHeading}</h2>
-      <p class="max-w-[30rem] pb-1 text-lg leading-8 text-[var(--text-muted)] md:text-xl md:leading-9">{t.aboutSummary}</p>
-    </header>
+<section id="about" data-about class="about">
+  <div class="wrap">
+    <h2 data-about-title>{home.aboutHeading}</h2>
 
-    <div class="grid gap-14 py-14 lg:grid-cols-[minmax(0,.9fr)_minmax(28rem,1.1fr)] lg:items-center lg:py-20">
-      <div data-about-copy class="max-w-[39rem] space-y-7 text-[1.05rem] leading-8 text-[var(--text-muted)] md:text-[1.16rem] md:leading-9">
-        <p class="text-[var(--text-main)]">{t.aboutParagraphOne}</p>
-        <p>{t.aboutParagraphTwo}</p>
-        <p>{t.aboutParagraphThree}</p>
+    {/* Bloque negro que se abre desde el centro. */}
+    <div class="bloque presentacion" data-expandir>
+      <div>
+        <p class="frase" data-expandir-item>{t.statement}</p>
       </div>
-
-      <div data-about-system class="about-system relative min-h-[29rem] overflow-hidden border-y border-[var(--text-main)]/15 py-7 sm:min-h-[33rem]" aria-label={systemTitle}>
-        <div class="about-grid pointer-events-none absolute inset-0"></div>
-        <svg class="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 700 520" fill="none" aria-hidden="true">
-          <path data-system-path d="M118 109C268 60 416 77 543 176M118 109C203 249 245 354 486 435M543 176C490 252 490 352 486 435M118 109C325 240 431 223 543 176" />
-          <circle cx="118" cy="109" r="4" /><circle cx="543" cy="176" r="4" /><circle cx="486" cy="435" r="4" />
-        </svg>
-
-        <div data-about-core class="about-core absolute left-1/2 top-1/2 z-10 flex h-40 w-40 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[var(--brand)]/30 bg-[var(--surface-page)]/85 px-5 text-center shadow-[0_18px_50px_rgba(69,64,197,.12)] backdrop-blur-sm sm:h-48 sm:w-48">
-          <span class="text-[.66rem] font-semibold uppercase tracking-[.18em] text-[var(--brand)]">Software</span>
-          <span class="mt-3 text-lg font-semibold leading-5 tracking-[-.045em] text-[var(--text-main)] sm:text-xl">{systemTitle}</span>
-          <span class="mt-3 text-xs leading-5 text-[var(--text-muted)]">{systemDetail}</span>
-        </div>
-
-        {layers.map((layer) => (
-          <div data-about-node class:list={["about-node absolute z-20", layer.position]}>
-            <span class="mb-2 block h-2 w-2 rounded-full bg-[var(--brand)] shadow-[0_0_0_6px_rgb(98_94_232_/_11%)]"></span>
-            <span class="block text-sm font-semibold tracking-[-.025em] text-[var(--text-main)]">{layer.label}</span>
-          </div>
+      {/* Gráfico en movimiento: lo que construyo, conectado a un mismo centro. */}
+      <svg class="grafico" data-grafico viewBox="0 0 560 400" aria-hidden="true" fill="none">
+        <circle class="orbita" cx="280" cy="200" r="86" />
+        <circle class="orbita lejana" cx="280" cy="200" r="128" />
+        {nodos.map((nodo, i) => (
+          <g style={`--i: ${i}`}>
+            <path class="enlace-base" data-linea d={nodo.d} pathLength="1" />
+            <path class="pulso" d={nodo.d} pathLength="100" />
+            {/* Paquetes de datos: unos viajan del centro al nodo y otros vuelven. */}
+            <circle class="paquete" r="4.5"><animateMotion dur={`${3.4 + i * .5}s`} begin={`${i * -.8}s`} repeatCount="indefinite" path={nodo.d} keyPoints="0;1" keyTimes="0;1" calcMode="linear" /></circle>
+            <circle class="paquete vuelta" r="3"><animateMotion dur={`${4.2 + i * .4}s`} begin={`${i * -1.1}s`} repeatCount="indefinite" path={nodo.d} keyPoints="1;0" keyTimes="0;1" calcMode="linear" /></circle>
+          </g>
         ))}
-      </div>
+        {/* Partículas que orbitan alrededor del centro. */}
+        <circle class="particula" r="4"><animateMotion dur="9s" repeatCount="indefinite" path="M280 114 a86 86 0 1 1 -0.1 0" /></circle>
+        <circle class="particula lejana" r="3"><animateMotion dur="15s" repeatCount="indefinite" path="M280 72 a128 128 0 1 0 0.1 0" /></circle>
+        <circle class="particula" r="2.5"><animateMotion dur="11s" begin="-5s" repeatCount="indefinite" path="M280 114 a86 86 0 1 1 -0.1 0" /></circle>
+        <g class="centro" transform="translate(280 200)">
+          <circle class="latido" r="46" />
+          <circle r="46" />
+          <path d="M-9 -11 -20 0l11 11M9 -11 20 0 9 11M4 -15 -4 15" />
+        </g>
+        {nodos.map((nodo, i) => (
+          <g transform={`translate(${nodo.x} ${nodo.y})`} style={`--i: ${i}`}>
+            <g data-nodito>
+              <g class="nodito">
+                <rect x="-36" y="-36" width="72" height="72" rx="22" />
+                <path d={nodo.icon} />
+              </g>
+              <text y="60">{demo.labels[i]}</text>
+            </g>
+          </g>
+        ))}
+      </svg>
     </div>
 
-    <div data-about-capabilities class="border-t border-[var(--text-main)]/15">
-      {capabilities.map(([title, detail]) => (
-        <div class="group grid gap-3 border-b border-[var(--text-main)]/15 py-5 transition-colors duration-300 md:grid-cols-[minmax(10rem,.45fr)_1fr] md:items-baseline md:gap-8 md:py-6 hover:text-[var(--brand-strong)]">
-          <p class="text-lg font-semibold tracking-[-.035em]">{title}</p>
-          <p class="text-sm text-[var(--text-muted)] transition-colors duration-300 group-hover:text-[var(--brand-strong)]">{detail}</p>
-        </div>
+    <h3 data-about-rise>{t.workTitle}</h3>
+    <ul class="servicios" data-servicios>
+      {t.work.map((item, index) => (
+        <li data-servicio data-vista={index}>
+          {/* Icono propio por servicio: se anima mientras la fila está activa. */}
+          <span class={`icono icono-${index}`} aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              {index === 0 && (<>
+                <rect x="5" y="9" width="38" height="30" rx="6" />
+                <path d="M5 18h38" />
+                <path class="l1" d="M12 26h14" /><path class="l2" d="M12 32h22" /><path class="l3" d="M30 26h6" />
+                <path class="cursor" d="M29 30l9 3-4 2-2 4z" fill="currentColor" stroke="none" />
+              </>)}
+              {index === 1 && (<>
+                <rect x="14" y="4" width="20" height="40" rx="5" />
+                <path d="M21 8h6" />
+                <rect class="b1" x="18" y="27" width="3.5" height="9" rx="1.2" fill="currentColor" stroke="none" />
+                <rect class="b2" x="22.3" y="21" width="3.5" height="15" rx="1.2" fill="currentColor" stroke="none" />
+                <rect class="b3" x="26.6" y="15" width="3.5" height="21" rx="1.2" fill="currentColor" stroke="none" />
+              </>)}
+              {index === 2 && (<>
+                <path d="M15 12c-5 0-3 8-8 12 5 4 3 12 8 12" /><path d="M33 12c5 0 3 8 8 12-5 4-3 12-8 12" />
+                <circle class="p1" cx="19" cy="24" r="2" fill="currentColor" stroke="none" />
+                <circle class="p2" cx="19" cy="24" r="2" fill="currentColor" stroke="none" />
+                <circle class="p3" cx="19" cy="24" r="2" fill="currentColor" stroke="none" />
+              </>)}
+              {index === 3 && (<>
+                <path class="chispa" d="M24 6l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" />
+                <g class="orbita-ia"><circle cx="39" cy="9" r="2.2" fill="currentColor" stroke="none" /></g>
+                <circle class="mini" cx="10" cy="38" r="2" fill="currentColor" stroke="none" />
+              </>)}
+            </svg>
+          </span>
+          <div>
+            <h4>{item.title}</h4>
+            <p class="clase">{item.kind}</p>
+          </div>
+          <span class="flecha" aria-hidden="true">→</span>
+        </li>
       ))}
+    </ul>
+
+    {/* Maqueta animada que sigue al cursor sobre la lista. */}
+    <div class="vista" data-vista-flotante aria-hidden="true">
+      <div class="maqueta web">
+        <div class="chrome"><i></i><i></i><i></i><span>midominio.com</span></div>
+        <div class="menu"><b></b>{demo.nav.map((item) => <span>{item}</span>)}</div>
+        <div class="portada"><div><strong>{demo.headline}</strong><em></em><em></em><u>{demo.cta}</u></div><div class="figura"></div></div>
+        <div class="fichas"><i></i><i></i><i></i></div>
+      </div>
+      <div class="maqueta movil">
+        <div class="telefono">
+          <p class="titulo">{demo.orders}<b>24</b></p>
+          <div class="barras">{[38, 62, 48, 80, 58, 96].map((h, i) => <i style={`--h: ${h}%; --i: ${i}`}></i>)}</div>
+          {demo.states.map((state, i) => <p class="fila paso" style={`--i: ${i}`}><span></span>{demo.order} #{128 + i}<em>{state}</em></p>)}
+        </div>
+        <p class="aviso paso" style="--i: 5">{demo.alert}</p>
+      </div>
+      <div class="maqueta api">
+        <p class="peticion paso" style="--i: 0"><b>GET</b>{demo.endpoint}</p>
+        <p class="estado paso" style="--i: 1"><em>200 OK</em><span>84 ms</span></p>
+        <div class="codigo">
+          <p class="paso" style="--i: 2">{"{"}</p>
+          <p class="paso" style="--i: 3">  <b>"id"</b>: 128,</p>
+          <p class="paso" style="--i: 4">  <b>"{demo.field[0]}"</b>: <em>"{demo.field[1]}"</em>,</p>
+          <p class="paso" style="--i: 5">  <b>"total"</b>: 18500</p>
+          <p class="paso" style="--i: 6">{"}"}</p>
+        </div>
+      </div>
+      <div class="maqueta ia">
+        <p class="cabeza"><b>✦</b>{demo.assistant}</p>
+        <p class="archivo paso" style="--i: 0">{demo.file}</p>
+        <p class="pregunta paso" style="--i: 2">{demo.question}</p>
+        <div class="respuesta paso" style="--i: 5"><p>{demo.answer}</p><span>{demo.source}</span></div>
+      </div>
     </div>
   </div>
+
+  <div class="camino">
+    {/* Un solo trazo cruza los dos tramos, sin corte entre ambos. */}
+    <div class="recorrido" data-recorrido>
+        <svg class="trazo" data-trazo aria-hidden="true" fill="none">
+          <path class="guia" data-trazo-guia />
+          <path class="avance" data-trazo-avance pathLength="1" />
+        </svg>
+      <div class="tramo oscuro">
+        <h3 data-about-rise>{t.processTitle}</h3>
+        <ol>
+          {t.process.map((item, index) => (
+            <li data-hito style={`--c: ${colores[index % colores.length]}; --x: ${posiciones[index % posiciones.length][0]}%; --y: ${posiciones[index % posiciones.length][1]}%`}>
+              <span class="nodo" data-nodo aria-hidden="true">
+                <svg viewBox="0 0 120 120" set:html={icons[index % icons.length]} />
+              </span>
+              <div class="hito">
+                <p class="cuando">{String(index + 1).padStart(2, "0")}</p>
+                <h4>{item.title}</h4>
+                <p class="lugar">{item.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {/* La línea sale del tramo de hitos y termina sosteniendo el carné sobre fondo claro. */}
+      <div class="tramo claro">
+        <div class="yo" data-yo>
+          <div class="presenta">
+            <p class="saludo"><span class="mascara"><span class="linea" data-linea-yo>{t.hello}</span></span><span class="mascara"><strong class="linea" data-linea-yo>{t.name}</strong></span></p>
+            <p class="rol">
+              <span class="sr-only">{t.roles.slice(0, 2).join(", ")}</span>
+              <span aria-hidden="true" data-escribe={JSON.stringify(t.roles)}>{t.roles[0]}</span>
+            </p>
+            <a class="boton" data-magnetico href={pageUrl(locale, "contact")}>
+              <span class="rueda"><span>{t.meButton}</span><span aria-hidden="true">{t.meButton}</span></span>
+              <span class="burbuja" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </span>
+            </a>
+          </div>
+          <div class="colgante">
+            <span class="gancho" data-nodo aria-hidden="true"></span>
+            <div class="carne" data-carne tabindex="0" aria-label={t.name}>
+              <span class="cinta" aria-hidden="true" data-cinta>
+                <svg viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6" /></svg>
+              </span>
+              <div class="cuerpo">
+                <svg class="argolla" viewBox="-20 0 40 66" aria-hidden="true">
+                  <defs><linearGradient id="metal-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f7f8" /><stop offset=".35" stop-color="#b9bec3" /><stop offset=".55" stop-color="#eef0f2" /><stop offset=".8" stop-color="#80868c" /><stop offset="1" stop-color="#c9cdd1" /></linearGradient></defs>
+                  <path d="M-15 4H15C15 15 8 20 0 20C-8 20-15 15-15 4Z" fill="none" stroke="url(#metal-g)" stroke-width="2.8" stroke-linejoin="round" />
+                  <ellipse cx="0" cy="22.5" rx="2.4" ry="3.6" fill="none" stroke="url(#metal-g)" stroke-width="2" />
+                  <rect x="-3.6" y="25.5" width="7.2" height="7" rx="2" fill="url(#metal-g)" />
+                  <path d="M0 34.5C-7 36-8.5 48-5 56C-3 61 2 63 4.500 59C6.500 55 5.500 49 3.400 46" fill="none" stroke="url(#metal-g)" stroke-width="4" stroke-linecap="round" />
+                  <path d="M0 34.5C5 36 6 41 3.400 46" fill="none" stroke="url(#metal-g)" stroke-width="2.400" stroke-linecap="round" />
+                </svg>
+                <div class="tarjeta">
+                  <span class="ranura" aria-hidden="true"></span>
+                  <Image src={photo} alt={t.name} widths={[360, 640, 900]} sizes="18rem" quality={90} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </section>
 
 <script>import "../../utils/about-animation";</script>
 
 <style>
-  .about-surface { background: transparent; }
-  .about-surface > div { position: relative; z-index: 1; }
-  .about-system { background: radial-gradient(circle at 50% 48%, rgb(210 208 255 / .42), transparent 25%), radial-gradient(circle at 90% 8%, rgb(207 229 251 / .48), transparent 36%); }
-  .about-grid { opacity: .42; background-image: linear-gradient(to right, rgb(22 32 47 / .09) 1px, transparent 1px), linear-gradient(to bottom, rgb(22 32 47 / .09) 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent); }
-  [data-system-path] { stroke: var(--brand); stroke-opacity: .36; stroke-width: 1.3; stroke-dasharray: 5 8; }
-  .about-system circle { fill: var(--brand); fill-opacity: .8; }
-  .about-node { transition: color .25s ease; }
-  .about-node:hover { color: var(--brand-strong); }
-  @media (max-width: 639px) { .about-system { min-height: 27rem; } }
+  .about { background: var(--surface-page); --curva: clamp(2.25rem, 6vw, 6rem); --tinta: var(--abrigo-profundo); --crema: #eef3ff; --acento: var(--abrigo-claro); --margen: max(clamp(1.25rem, 4vw, 2.5rem), calc((100% - 73rem) / 2)); position: relative; color: var(--text-main); }
+  .about > .wrap { position: relative; padding: clamp(5rem, 12svh, 8rem) var(--margen) clamp(4rem, 10svh, 7rem); background: var(--surface-page); }
+
+  h2 { font-size: clamp(3.2rem, 11vw, 9.5rem); font-weight: 700; letter-spacing: -.055em; line-height: .95; white-space: nowrap; }
+  h3 { margin-bottom: 2rem; font-size: clamp(2.2rem, 4.6vw, 3.75rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.05; }
+  @media (min-width: 900px) { .oscuro > h3 { max-width: 40%; } }
+  .wrap > h3 { margin-top: clamp(4.5rem, 12svh, 8rem); }
+
+  .bloque { border-radius: clamp(1.5rem, 3vw, 2.5rem); background: var(--tinta); color: var(--crema); }
+  .presentacion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1.5rem 2rem; margin-top: clamp(2rem, 5svh, 3.5rem); padding: clamp(2rem, 5vw, 4rem); }
+  .frase { max-width: 18ch; font-size: clamp(1.9rem, 4.2vw, 3.6rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; text-wrap: balance; }
+  .apoyo { max-width: 22rem; margin-top: 1.5rem; color: rgb(243 242 238 / .72); font-size: 1.05rem; line-height: 1.6; }
+
+  /* Gráfico: las líneas llevan pulsos hacia cada pieza y los nodos se encienden por turnos. */
+  .grafico { width: 100%; height: auto; overflow: visible; }
+  .orbita { stroke: rgb(169 202 250 / .22); stroke-width: 1.5; stroke-dasharray: 3 9; transform-origin: 280px 200px; animation: gira 24s linear infinite; }
+  .orbita.lejana { stroke: rgb(169 202 250 / .12); animation-duration: 40s; animation-direction: reverse; }
+  .enlace-base { stroke: rgb(169 202 250 / .28); stroke-width: 2; stroke-dasharray: 1; }
+  .pulso { stroke: var(--acento); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 8 192; animation: viaja 3.2s linear calc(var(--i) * -.8s) infinite; }
+  .centro circle { fill: var(--abrigo); }
+  .centro .latido { transform-box: fill-box; transform-origin: center; animation: late 3.2s ease-out infinite; }
+  .centro path { stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .nodito rect { fill: #17264a; stroke: rgb(169 202 250 / .3); stroke-width: 1.5; animation: enciende 6.4s ease-in-out calc(var(--i) * 1.6s) infinite; }
+  .nodito path { stroke: var(--crema); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .nodito { animation: flota 5s ease-in-out calc(var(--i) * -1.25s) infinite; }
+  .paquete { fill: #fff; filter: drop-shadow(0 0 5px rgb(169 202 250 / .9)); }
+  .paquete.vuelta { fill: var(--abrigo-claro); }
+  .particula { fill: var(--abrigo-claro); opacity: .85; }
+  .particula.lejana { opacity: .5; }
+  .nodito { transition: scale 300ms cubic-bezier(.23, 1, .32, 1); transform-box: fill-box; transform-origin: center; cursor: default; }
+  @media (hover: hover) and (pointer: fine) { .grafico { pointer-events: auto; } [data-nodito]:hover .nodito { scale: 1.14; } [data-nodito]:hover .nodito rect { fill: var(--abrigo); stroke: var(--abrigo-claro); } }
+  .grafico text { fill: var(--crema); font-size: 16px; font-weight: 700; text-anchor: middle; }
+  @keyframes gira { to { rotate: 360deg; } }
+  @keyframes viaja { from { stroke-dashoffset: 8; } to { stroke-dashoffset: -192; } }
+  @keyframes late { from { opacity: .55; } to { opacity: 0; scale: 1.75; } }
+  @keyframes enciende { 0%, 30%, 100% { fill: #17264a; stroke: rgb(169 202 250 / .3); } 8%, 20% { fill: #2f5fd0; stroke: #a9cafa; } }
+  @keyframes flota { 50% { translate: 0 -6px; } }
+  /* Fuera de pantalla se pausa. */
+  .grafico:not([data-vivo]) * { animation-play-state: paused; }
+  @media (max-width: 899px) { .presentacion { grid-template-columns: minmax(0, 1fr); } .grafico text { font-size: 22px; } }
+
+  /* Lista de servicios: el fondo negro nace en el centro de la fila y se abre. */
+  .servicios { list-style: none; border-bottom: 1px solid rgb(23 24 28 / .14); }
+  .servicios > li { position: relative; display: grid; grid-template-columns: 4.25rem minmax(0, 1fr) 3.5rem; gap: 1.5rem; align-items: center; padding: clamp(1.75rem, 4svh, 2.5rem) clamp(0rem, 2vw, 1.5rem); border-top: 1px solid rgb(23 24 28 / .14); isolation: isolate; transition: color 300ms ease; }
+  .servicios > li::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 1rem; background: var(--abrigo-crema); opacity: 0; transition: opacity 250ms ease; }
+  .icono { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: rgb(47 95 208 / .08); color: var(--abrigo); transition: background-color 250ms ease, color 250ms ease, scale 300ms cubic-bezier(.23, 1, .32, 1); }
+  .icono svg { width: 2rem; height: 2rem; overflow: visible; }
+  /* Foco de luz: sigue al puntero dentro de la fila. */
+  .servicios > li::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 1rem; background: radial-gradient(circle 13rem at var(--mx, 50%) var(--my, 50%), rgb(47 95 208 / .13), transparent 70%); opacity: 0; transition: opacity 300ms ease; pointer-events: none; }
+  .servicios > li[data-activo] .icono, .servicios > li:hover .icono { background: var(--abrigo); color: #fff; scale: 1.06; }
+  .servicios > li[data-activo]::after { opacity: 1; }
+  /* Cada icono se anima solo mientras su fila está activa. */
+  .icono svg * { transform-box: fill-box; transform-origin: center; }
+  .icono-0 .l1, .icono-0 .l2, .icono-0 .l3 { transform-origin: left center; }
+  .icono-1 .b1, .icono-1 .b2, .icono-1 .b3 { transform-origin: bottom center; }
+  .icono-3 .orbita-ia { transform-origin: 24px 24px; transform-box: view-box; }
+  @media (hover: hover) and (pointer: fine) {
+    .servicios > li:hover::after { opacity: 1; }
+    .servicios > li:hover .icono-0 :is(.l1, .l2, .l3) { animation: escribe 1.8s var(--ease-out, cubic-bezier(.23, 1, .32, 1)) infinite; }
+    .servicios > li:hover .icono-0 .l2 { animation-delay: .25s; } .servicios > li:hover .icono-0 .l3 { animation-delay: .5s; }
+    .servicios > li:hover .icono-0 .cursor { animation: puntero 1.8s ease-in-out infinite; }
+    .servicios > li:hover .icono-1 :is(.b1, .b2, .b3) { animation: sube-barra 1.6s cubic-bezier(.23, 1, .32, 1) infinite; }
+    .servicios > li:hover .icono-1 .b2 { animation-delay: .15s; } .servicios > li:hover .icono-1 .b3 { animation-delay: .3s; }
+    .servicios > li:hover .icono-2 :is(.p1, .p2, .p3) { animation: dato 1.6s linear infinite; }
+    .servicios > li:hover .icono-2 .p2 { animation-delay: -.53s; } .servicios > li:hover .icono-2 .p3 { animation-delay: -1.06s; }
+    .servicios > li:hover .icono-3 .chispa { animation: chispa 2.4s ease-in-out infinite; }
+    .servicios > li:hover .icono-3 .orbita-ia { animation: gira-ia 3.2s linear infinite; }
+    .servicios > li:hover .icono-3 .mini { animation: parpadea 1.2s ease-in-out infinite; }
+  }
+  .servicios > li[data-activo] .icono-0 :is(.l1, .l2, .l3) { animation: escribe 1.8s cubic-bezier(.23, 1, .32, 1) infinite; }
+  .servicios > li[data-activo] .icono-1 :is(.b1, .b2, .b3) { animation: sube-barra 1.6s cubic-bezier(.23, 1, .32, 1) infinite; }
+  .servicios > li[data-activo] .icono-2 :is(.p1, .p2, .p3) { animation: dato 1.6s linear infinite; }
+  .servicios > li[data-activo] .icono-3 .chispa { animation: chispa 2.4s ease-in-out infinite; }
+  @keyframes escribe { 0% { scale: 0 1; } 45%, 85% { scale: 1 1; } 100% { scale: 1 1; opacity: .35; } }
+  @keyframes puntero { 0%, 100% { translate: 0 0; } 50% { translate: -9px -7px; } }
+  @keyframes sube-barra { 0% { scale: 1 .25; } 50% { scale: 1 1; } 100% { scale: 1 .25; } }
+  @keyframes dato { 0% { translate: 0 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { translate: 10px 0; opacity: 0; } }
+  @keyframes chispa { 0%, 100% { rotate: 0deg; scale: 1; } 50% { rotate: 90deg; scale: 1.12; } }
+  @keyframes gira-ia { to { rotate: 360deg; } }
+  @keyframes parpadea { 50% { opacity: .2; } }
+  .servicios h4 { font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+  .servicios p { color: var(--text-muted); line-height: 1.55; transition: color 300ms ease; }
+  .clase { margin-top: .25rem; font-size: .85rem; }
+  .pila { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; list-style: none; }
+  .pila li { padding: .25rem .65rem; border-radius: 999px; background: rgb(127 127 134 / .14); font-size: .76rem; font-weight: 600; }
+  .flecha { display: grid; place-items: center; justify-self: end; width: 3.25rem; height: 3.25rem; border: 1px solid rgb(127 127 134 / .35); border-radius: 50%; font-size: 1.2rem; transition: rotate 500ms cubic-bezier(.23, 1, .32, 1), background-color 300ms ease, color 300ms ease; }
+  /* Resaltado suave: solo un fondo claro y la flecha. Sin desplazamientos. */
+  .servicios > li[data-activo]::before { opacity: 1; }
+  .servicios > li[data-activo] .flecha { border-color: var(--abrigo); background: var(--abrigo); color: #fff; }
+  @media (hover: hover) {
+    .servicios > li:hover::before { opacity: 1; }
+    .servicios > li:hover .flecha { border-color: var(--abrigo); background: var(--abrigo); color: #fff; }
+  }
+
+  /* Vista previa pequeña: la maqueta se dibuja a 26rem y se reduce, así se ve nítida y ocupa menos. */
+  .vista { position: absolute; top: 0; left: 0; z-index: 3; width: 15.5rem; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid rgb(23 24 28 / .1); border-radius: 16px; background: var(--crema); box-shadow: 0 18px 32px -18px rgb(16 27 51 / .4); opacity: 0; pointer-events: none; transition: opacity 250ms ease; }
+  /* Sin escala en la tarjeta: GSAP la mueve y se quedaría con ella. */
+  .vista[data-visible] { opacity: 1; }
+  .vista .maqueta { inset: 0 auto auto 0; width: 26rem; height: 19.5rem; scale: .596; transform-origin: 0 0; }
+  .maqueta { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .65rem; padding: 1.1rem; color: var(--abrigo-profundo); font-size: .8rem; line-height: 1.3; opacity: 0; transition: opacity 250ms ease; }
+  .vista[data-actual="0"] .web, .vista[data-actual="1"] .movil, .vista[data-actual="2"] .api, .vista[data-actual="3"] .ia { opacity: 1; }
+  .maqueta i, .maqueta em, .maqueta u { font-style: normal; text-decoration: none; }
+  /* Cada paso entra en orden cada vez que se muestra su vista. */
+  .vista[data-visible][data-actual="1"] .movil .paso, .vista[data-visible][data-actual="2"] .api .paso, .vista[data-visible][data-actual="3"] .ia .paso { animation: entra 520ms cubic-bezier(.23, 1, .32, 1) calc(var(--i) * 170ms) both; }
+  @keyframes entra { from { opacity: 0; translate: 0 .6rem; } }
+
+  /* Sitio web: navegador con menú, portada y tarjetas. */
+  .web { padding: 0; gap: 0; background: #fff; }
+  .chrome { display: flex; align-items: center; gap: .3rem; padding: .55rem .8rem; background: var(--abrigo-crema); }
+  .chrome i { width: .55rem; height: .55rem; border-radius: 50%; background: #c3cde6; }
+  .chrome span { margin-left: .6rem; padding: .15rem .8rem; border-radius: 999px; background: #fff; color: var(--text-muted); font-size: .68rem; }
+  .web .menu { display: flex; justify-content: flex-end; gap: .9rem; padding: .7rem 1rem; font-size: .66rem; font-weight: 600; }
+  .web .menu b { width: 1.1rem; height: 1.1rem; margin-right: auto; border-radius: 6px; background: var(--abrigo); }
+  .portada { display: grid; grid-template-columns: 1.15fr 1fr; gap: .8rem; padding: .4rem 1rem .8rem; }
+  .portada strong { display: block; font-size: 1.35rem; letter-spacing: -.03em; line-height: 1.1; }
+  .portada em { display: block; width: 90%; height: .4rem; margin-top: .55rem; border-radius: 4px; background: #dde4f4; }
+  .portada em + em { width: 65%; margin-top: .3rem; }
+  .portada u { display: inline-block; margin-top: .8rem; padding: .4rem .9rem; border-radius: 999px; background: var(--abrigo); color: #fff; font-size: .68rem; font-weight: 700; }
+  .figura { min-height: 8rem; border-radius: 14px; background: radial-gradient(circle at 72% 28%, #fff 0 10%, transparent 11%), linear-gradient(160deg, var(--abrigo-claro), var(--abrigo)); }
+  .fichas { display: grid; grid-template-columns: repeat(3, 1fr); flex: 1; gap: .6rem; padding: 0 1rem 1rem; }
+  .fichas i { border-radius: 10px; background: linear-gradient(var(--abrigo-claro), var(--abrigo-claro)) .6rem .6rem / 1.1rem 1.1rem no-repeat, var(--abrigo-crema); animation: sube 2.8s ease-in-out infinite; }
+  .fichas i:nth-child(2) { animation-delay: .25s; }
+  .fichas i:nth-child(3) { animation-delay: .5s; }
+
+  /* App móvil: un teléfono con resumen, gráfica y lista. */
+  .movil { align-items: center; justify-content: flex-end; padding-bottom: 0; background: linear-gradient(160deg, var(--abrigo-crema), #cfdcf8); }
+  .telefono { width: 13rem; height: 17.6rem; padding: .9rem .7rem; border: .35rem solid var(--abrigo-profundo); border-bottom: 0; border-radius: 28px 28px 0 0; background: #fff; }
+  .titulo { display: flex; align-items: baseline; justify-content: space-between; font-weight: 700; }
+  .titulo b { color: var(--abrigo); font-size: 1.5rem; }
+  .barras { display: flex; align-items: flex-end; gap: .35rem; height: 4rem; margin: .5rem 0 .7rem; }
+  .barras i { flex: 1; height: var(--h); border-radius: 5px 5px 2px 2px; background: var(--abrigo-claro); transform-origin: bottom; }
+  .barras i:last-child { background: var(--abrigo); }
+  .vista[data-visible][data-actual="1"] .barras i { animation: crece 700ms cubic-bezier(.23, 1, .32, 1) calc(var(--i) * 70ms) both; }
+  @keyframes crece { from { transform: scaleY(0); } }
+  .fila { display: flex; align-items: center; gap: .45rem; padding: .45rem 0; border-top: 1px solid #e7ebf5; font-size: .68rem; font-weight: 600; }
+  .fila span { width: 1.4rem; height: 1.4rem; border-radius: 8px; background: var(--abrigo-crema); }
+  .fila em { margin-left: auto; color: var(--abrigo); font-size: .62rem; }
+  .aviso { position: absolute; top: .8rem; right: .8rem; padding: .55rem .8rem; border-radius: 12px; background: var(--abrigo-profundo); color: #fff; font-size: .7rem; font-weight: 600; box-shadow: 0 10px 20px -8px rgb(16 27 51 / .5); }
+
+  /* API: una petición y su respuesta. */
+  .api { justify-content: center; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .peticion { display: flex; align-items: center; gap: .6rem; padding: .6rem .7rem; border-radius: 10px; background: #fff; font-weight: 600; }
+  .peticion b { padding: .2rem .5rem; border-radius: 6px; background: var(--abrigo); color: #fff; font-size: .7rem; }
+  .estado { display: flex; justify-content: space-between; font-size: .72rem; }
+  .estado em { color: var(--abrigo); font-weight: 700; }
+  .estado span { color: var(--text-muted); }
+  .codigo { padding: .8rem 1rem; border-radius: 12px; background: var(--abrigo-profundo); color: #fff; font-size: .8rem; line-height: 1.75; white-space: pre; }
+  .codigo b { color: var(--abrigo-claro); font-weight: 600; }
+  .codigo em { color: #ffd9a0; }
+
+  /* IA aplicada: se pregunta sobre un documento y responde citando la fuente. */
+  .ia { background: #fff; }
+  .cabeza { display: flex; align-items: center; gap: .5rem; padding-bottom: .6rem; border-bottom: 1px solid #e7ebf5; font-weight: 700; }
+  .cabeza b { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 8px; background: var(--abrigo); color: #fff; }
+  .archivo { align-self: flex-end; padding: .4rem .7rem .4rem 1.6rem; border: 1px solid #d5ddf0; border-radius: 10px; background: linear-gradient(var(--abrigo), var(--abrigo)) .6rem center / .55rem .75rem no-repeat; font-size: .7rem; font-weight: 600; }
+  .pregunta { align-self: flex-end; max-width: 85%; padding: .6rem .8rem; border-radius: 14px 14px 4px 14px; background: var(--abrigo); color: #fff; }
+  .respuesta { align-self: flex-start; max-width: 90%; padding: .7rem .8rem; border-radius: 14px 14px 14px 4px; background: var(--abrigo-crema); }
+  .respuesta span { display: inline-block; margin-top: .5rem; padding: .2rem .55rem; border-radius: 6px; background: #fff; color: var(--abrigo); font-size: .66rem; font-weight: 700; }
+  @keyframes sube { 50% { translate: 0 -.25rem; } }
+
+  /* Recorrido: fondo oscuro y una línea que serpentea hasta sostener el carné. */
+.camino { position: relative; z-index: 3; overflow-x: clip; }
+  /* Dos tramos con un solo trazo encima: el fondo va en un pseudo-elemento detrás del trazo. */
+  .tramo { position: relative; padding-inline: var(--margen); }
+  .tramo::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+.oscuro { padding-block: clamp(4rem, 12svh, 8rem) clamp(4rem, 10svh, 7rem); color: var(--crema); }
+.oscuro { position: relative; }
+.oscuro::before { border-radius: var(--curva) var(--curva) 0 0; background:
+    linear-gradient(rgb(238 243 255 / .05) 1px, transparent 0) 0 0 / 80px 80px,
+    linear-gradient(90deg, rgb(238 243 255 / .05) 1px, transparent 0) 0 0 / 80px 80px,
+    radial-gradient(70rem 45rem at 85% 6%, rgb(47 95 208 / .55), transparent 65%),
+    radial-gradient(60rem 50rem at 4% 58%, rgb(99 102 241 / .28), transparent 65%),
+    linear-gradient(180deg, #16295a 0%, #0f1c3d 45%, #0a1124 100%); }
+/* Motion graphic de fondo: dos halos de luz que derivan despacio. */
+.oscuro::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: var(--curva) var(--curva) 0 0; overflow: hidden; background:
+    radial-gradient(28rem 28rem at 70% 25%, rgb(169 202 250 / .2), transparent 70%),
+    radial-gradient(34rem 34rem at 22% 75%, rgb(47 95 208 / .3), transparent 70%); background-repeat: no-repeat; animation: deriva 16s ease-in-out infinite alternate; }
+@keyframes deriva { from { transform: translate3d(-4%, -3%, 0) scale(1); } to { transform: translate3d(5%, 4%, 0) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .oscuro::after { animation: none; } }
+.claro { padding-block: 0 clamp(4rem, 10svh, 7rem); color: var(--text-main); }
+  .claro::before { background: var(--surface-hero); }
+  .recorrido { position: relative; isolation: isolate; }
+  .trazo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .guia { stroke: transparent; stroke-width: 6; stroke-linecap: round; }
+  .avance { stroke: var(--abrigo-claro); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; filter: drop-shadow(0 0 8px rgb(169 202 250 / .45)); }
+  .recorrido ol { position: relative; list-style: none; }
+  .recorrido ol > li { position: relative; min-height: clamp(14rem, 36svh, 20rem); display: flex; align-items: center; justify-content: flex-end; }
+  .nodo { position: absolute; top: 50%; left: 76%; display: block; width: 6.4rem; height: 6.4rem; translate: -50% -50%; opacity: 0; scale: .6; transition: opacity 300ms cubic-bezier(.23, 1, .32, 1), scale 450ms cubic-bezier(.16, 1, .3, 1); }
+  .nodo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .nodo :global(.b) { fill: #eef3ff; stroke: #101b33; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .nodo :global(.a) { fill: var(--c); stroke: #101b33; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .nodo :global(.a2) { fill: var(--c); fill-opacity: .4; stroke: none; }
+  .nodo :global(.ln) { fill: none; stroke: #101b33; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .nodo :global(.as) { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .nodo :global(.pi-glow) { fill: var(--c); opacity: 0; }
+  .recorrido [data-alcanzado] > .nodo { opacity: 1; scale: 1; }
+  /* Gestos de un solo disparo al llegar la línea (cada uno con su propio momento). */
+  .recorrido [data-alcanzado] .nodo :global(.pi-glow) { animation: pi-glow 1.1s ease-out .3s; }
+  .recorrido [data-alcanzado] .nodo :global(.pi-rays) { transform-origin: 60px 50px; animation: pi-rays .6s cubic-bezier(.16, 1, .3, 1) .3s backwards; }
+  .recorrido [data-alcanzado] .nodo :global(.pi-link) { stroke-dasharray: 44; animation: pi-draw .5s ease-out .3s backwards; }
+  .recorrido [data-alcanzado] .nodo :global(.pi-link-2) { animation-delay: .5s; }
+  .recorrido [data-alcanzado] .nodo :global(.pi-cursor) { animation: pi-in .6s cubic-bezier(.16, 1, .3, 1) .6s backwards; }
+  .recorrido [data-alcanzado] .nodo :global(.pi-pencil) { transform-box: fill-box; transform-origin: 20% 90%; animation: pi-write 1.2s ease-out .3s; }
+  .recorrido [data-alcanzado] .nodo :global(.pi-check) { stroke-dasharray: 60; animation: pi-draw-check .55s ease-out .35s backwards; }
+  .recorrido [data-alcanzado] .nodo :global(.pi-rocket) { animation: pi-lift .9s cubic-bezier(.16, 1, .3, 1) .3s backwards; }
+  .recorrido [data-alcanzado] .nodo :global(.pi-flame) { transform-box: fill-box; transform-origin: top; animation: pi-flame .45s ease-in-out .9s 6 alternate; }
+  .recorrido [data-alcanzado] .nodo :global(.pi-puffs) { animation: pi-puffs .9s ease-out .3s backwards; }
+  @keyframes pi-glow { 0% { opacity: 0; } 35% { opacity: .55; } 100% { opacity: 0; } }
+  @keyframes pi-rays { from { opacity: 0; transform: scale(.5); } }
+  @keyframes pi-draw { from { stroke-dashoffset: 44; } }
+  @keyframes pi-draw-check { from { stroke-dashoffset: 60; } }
+  @keyframes pi-in { from { opacity: 0; translate: 0 8px; } }
+  @keyframes pi-write { 0% { rotate: -14deg; } 30% { rotate: 6deg; } 55% { rotate: -6deg; } 100% { rotate: 0deg; } }
+  @keyframes pi-lift { from { translate: 0 14px; } }
+  @keyframes pi-flame { to { scale: 1 1.35; } }
+  @keyframes pi-puffs { from { opacity: 0; translate: 0 -10px; } }
+  /* Al llegar la línea, el nodo salta, lanza un anillo y su icono se dibuja de nuevo. */
+  /* Cada hito aparece desde su lado cuando la línea lo alcanza. */
+  .hito { opacity: .28; translate: 0 14px; transition: opacity 500ms cubic-bezier(.23, 1, .32, 1), translate 600ms cubic-bezier(.23, 1, .32, 1); }
+  [data-alcanzado] > .hito { opacity: 1; translate: 0 0; }
+  .guia { stroke: transparent; stroke-width: 6; stroke-linecap: round; }
+  .hito { width: clamp(11rem, 20%, 20rem); }
+  .recorrido ol > li:nth-child(even) { justify-content: flex-start; }
+  .recorrido ol > li:nth-child(even) .nodo { left: 32%; }
+  .recorrido ol > li:nth-child(even) .hito { text-align: right; }
+  .recorrido ol > li:nth-child(even) .etiquetas { justify-content: flex-end; }
+  .cuando { color: var(--c); font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hito h4 { margin-top: .4rem; font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; }
+.lugar { margin-top: .5rem; color: rgb(238 243 255 / .72); }
+  .etiquetas { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; list-style: none; }
+  .etiquetas li { padding: .3rem .7rem; border: 1px solid rgb(243 242 238 / .2); border-radius: 999px; font-size: .78rem; font-weight: 600; }
+
+  .yo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 2rem; align-items: center; padding-top: clamp(3rem, 8svh, 5rem); }
+  .presenta { position: relative; }
+  .saludo { font-size: clamp(2.4rem, 5.6vw, 4.8rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.05; }
+  .saludo strong { display: block; font-weight: 700; }
+  .mascara { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
+  .linea { display: block; }
+  .rol { min-height: 1.6em; margin-top: 1rem; color: var(--abrigo); font-size: clamp(1.2rem, 2.2vw, 1.7rem); font-weight: 600; }
+  .detalle { max-width: 26rem; margin-top: .75rem; color: var(--text-muted); line-height: 1.65; }
+  [data-escribe]::after { content: ""; display: inline-block; width: .08em; height: .95em; margin-left: .08em; vertical-align: -.1em; background: currentColor; animation: cursor 1s steps(1) infinite; }
+  @keyframes cursor { 50% { opacity: 0; } }
+  .boton { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 1rem; min-height: 56px; padding: 0 .5rem 0 1.7rem; border-radius: 999px; background: var(--abrigo-profundo); color: #fff; font-weight: 700; transition: scale 160ms cubic-bezier(.23, 1, .32, 1), box-shadow 300ms ease; }
+  /* La mancha de color nace en el punto por donde entra el puntero. */
+  .boton::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--abrigo); clip-path: circle(0% at var(--bx, 85%) 50%); transition: clip-path 520ms cubic-bezier(.23, 1, .32, 1); }
+  .boton:active { scale: .97; }
+  .rueda { display: inline-grid; overflow: hidden; padding-block: .08em; }
+  .rueda > span { grid-area: 1 / 1; transition: transform 320ms cubic-bezier(.23, 1, .32, 1); }
+  .rueda > span:last-child { transform: translateY(115%); }
+  .burbuja { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; overflow: hidden; border-radius: 50%; background: #fff; color: var(--abrigo-profundo); transition: rotate 400ms cubic-bezier(.23, 1, .32, 1); }
+  .burbuja svg { grid-area: 1 / 1; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 320ms cubic-bezier(.23, 1, .32, 1); }
+  .burbuja svg:last-child { transform: translateX(-160%); }
+  @media (hover: hover) and (pointer: fine) {
+    .boton:hover { box-shadow: 0 14px 28px -14px rgb(47 95 208 / .7); }
+    .boton:hover::before { clip-path: circle(150% at var(--bx, 85%) 50%); }
+    .boton:hover .rueda > span:first-child { transform: translateY(-115%); }
+    .boton:hover .rueda > span:last-child { transform: translateY(0); }
+    .boton:hover .burbuja svg:first-child { transform: translateX(160%); }
+    .boton:hover .burbuja svg:last-child { transform: translateX(0); }
+  }
+  .presenta .boton { margin-top: 2rem; }
+  .boton:focus-visible { outline: 2px solid var(--abrigo); outline-offset: 3px; }
+
+  .recorrido[data-listo]:not([data-completo]) .colgante { visibility: hidden; }
+  .colgante { position: relative; justify-self: center; padding-top: .5rem; }
+  .gancho { position: absolute; top: 0; left: 50%; z-index: 2; width: 1.1rem; height: 1.1rem; translate: -50% -50%; border-radius: 50%; background: var(--abrigo-claro); box-shadow: 0 0 0 5px rgb(169 202 250 / .3), 0 0 16px rgb(169 202 250 / .7); }
+  /* Gafete: pivota desde el gancho; la física la mueve el script. */
+  .carne { display: grid; justify-items: center; transform-origin: top center; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline-offset: 6px; }
+  .carne[data-agarrado] { cursor: grabbing; will-change: rotate; }
+  .carne:focus-visible { outline: 2px solid var(--abrigo); border-radius: 1rem; }
+  .carne img { pointer-events: none; -webkit-user-drag: none; }
+  /* La cinta continúa el trazo azul: la línea del recorrido es la correa del gafete. */
+
+  /* Gafete: correa negra con la marca, argolla metálica y tarjeta con foto sin marco. */
+  .cinta { display: grid; place-items: center; width: 2.1rem; height: 6.2rem; transform-origin: top center; border-radius: 3px; background: #1c1c1c; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); --sy: 1; }
+  .cinta svg { width: 56%; height: auto; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; scale: 1 calc(1 / var(--sy)); }
+  .cuerpo { position: relative; display: grid; justify-items: center; margin-top: -.4rem; will-change: translate; }
+  .argolla { position: relative; z-index: 2; width: 2.5rem; height: 4.1rem; margin-bottom: -2.1rem; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .35)); }
+  .tarjeta { position: relative; width: min(16.25rem, 68vw); aspect-ratio: 5 / 7; overflow: hidden; border-radius: 1rem; background: radial-gradient(circle at 50% 64%, rgb(47 95 208 / .7), transparent 58%), radial-gradient(circle at 14% 12%, rgb(169 202 250 / .38), transparent 52%), #0a1124; box-shadow: 0 30px 60px -28px rgb(28 28 28 / .5); }
+  .tarjeta img { position: absolute; inset: 3.2rem 0 0; width: 100%; height: calc(100% - 3.2rem); object-fit: cover; object-position: 50% 0; transform-origin: 50% 100%; }
+  .ranura { position: absolute; top: .8rem; left: 50%; z-index: 2; width: 2.6rem; height: .5rem; translate: -50%; border-radius: 99px; background: rgb(0 0 0 / .45); box-shadow: inset 0 1px 2px rgb(0 0 0 / .7); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (min-width: 1100px) {
+    .oscuro { position: relative; aspect-ratio: 1440 / 1560; padding-block: 0; }
+    .oscuro > h3 { position: absolute; left: var(--margen); top: 7%; width: 36%; max-width: none; }
+    .recorrido .oscuro ol { position: absolute; inset: 0; }
+    .recorrido .oscuro ol > li { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; min-height: 0; }
+    .recorrido .oscuro ol > li .nodo, .recorrido .oscuro ol > li:nth-child(even) .nodo { left: 0; top: 0; }
+    .recorrido .oscuro ol > li .hito { position: absolute; left: 4.5rem; top: 50%; transform: translateY(-50%); width: clamp(11rem, 18vw, 20rem); text-align: left; }
+    .recorrido .oscuro ol > li:nth-child(even) .hito { left: auto; right: 4.5rem; text-align: right; }
+  }
+  @media (hover: none), (max-width: 899px) { .vista { display: none; } }
+  @media (max-width: 899px) {
+    .servicios > li { grid-template-columns: minmax(0, 1fr); gap: .6rem; padding-inline: 1.1rem; }
+    .icono, .flecha { display: none; }
+    .recorrido ol > li, .recorrido ol > li:nth-child(even) { min-height: 0; justify-content: flex-start; padding: 2rem 0 2rem 4.25rem; }
+    .nodo, .recorrido ol > li:nth-child(even) .nodo { left: 2.2rem; top: 3.4rem; width: 4rem; height: 4rem; }
+    .hito { width: 100%; }
+    .recorrido ol > li:nth-child(even) .hito { text-align: left; }
+    .recorrido ol > li:nth-child(even) .etiquetas { justify-content: flex-start; }
+    .yo { grid-template-columns: minmax(0, 1fr); }
+    .colgante { order: -1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .servicios > li, .servicios > li::before, .servicios h4, .servicios p, .flecha, .nodo, .boton, .boton::before, .rueda > span, .burbuja svg, .icono { transition: none; }
+    .hito { opacity: 1; translate: none; transition: none; }
+  }
 </style>

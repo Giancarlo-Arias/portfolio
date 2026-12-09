@@ -6,7 +6,8 @@
   ],
   "exclude": [
     "dist",
-    "_lab-videos-referencia"
+    "_lab-videos-referencia",
+    "public/draco"
   ],
   "compilerOptions": {
     "jsx": "react-jsx",

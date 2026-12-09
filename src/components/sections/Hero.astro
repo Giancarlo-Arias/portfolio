@@ -1,73 +1,82 @@
 ---
 import { getImage } from "astro:assets";
 import profileImage from "../../assets/images/profile/giancarlo-saco-abierto.png";
-import helmetImage from "../../assets/images/profile/giancarlo-casco-negro.webp";
-import meshImage from "../../assets/images/profile/giancarlo-malla-fina.webp";
+import helmetImage from "../../assets/images/profile/giancarlo-mascara.webp";
+import meshImage from "../../assets/images/profile/giancarlo-mascara-malla.webp";
+import reactIcon from "../../assets/icons/react.svg";
+import netIcon from "../../assets/icons/net.svg";
+import pythonIcon from "../../assets/icons/python.svg";
+import nextIcon from "../../assets/icons/nextjs.svg";
+import llmIcon from "../../assets/icons/chip-llm.svg";
+import ragIcon from "../../assets/icons/chip-rag.svg";
+import cicdIcon from "../../assets/icons/chip-cicd.svg";
+import seoIcon from "../../assets/icons/chip-seo.svg";
+import geoIcon from "../../assets/icons/chip-geo.svg";
 import { getMessages } from "../../i18n";
 import type { Locale } from "../../i18n/types";
+import { pageUrl } from "../../i18n/routes";
 
 const locale = (Astro.currentLocale ?? "es") as Locale;
 const t = getMessages(locale).home;
+/* Tecnologías alrededor del retrato; profundidad = cuánto se separan al bajar. */
+const chips: { label: string; icon: ImageMetadata; depth: number }[] = [
+  { label: "React", icon: reactIcon, depth: 1.2 },
+  { label: ".NET", icon: netIcon, depth: .8 },
+  { label: "LLM", icon: llmIcon, depth: 1.6 },
+  { label: "RAG", icon: ragIcon, depth: 1.1 },
+  { label: "CI/CD", icon: cicdIcon, depth: .9 },
+  { label: "Python", icon: pythonIcon, depth: 1.4 },
+  { label: "Next.js", icon: nextIcon, depth: .7 },
+  { label: "React Native", icon: reactIcon, depth: 1.3 },
+  { label: "SEO", icon: seoIcon, depth: 1 },
+  { label: "GEO", icon: geoIcon, depth: 1.5 },
+];
 const portrait = await getImage({ src: profileImage, width: 1080, format: "webp" });
-/* Capa transparente con el casco, renderizada sobre las mismas medidas que el retrato. */
+/* Capa transparente con la máscara arácnida, renderizada sobre las mismas medidas que el retrato. */
 const helmet = await getImage({ src: helmetImage, width: 1080, format: "webp" });
 const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
 ---
 
 <div data-hero-root class="hero-surface text-[var(--text-main)]">
-  <div data-hero-loader class="intro" role="dialog" aria-modal="true" aria-label={`${t.heroHeading}. ${t.skipIntro} (Esc)`} tabindex="-1">
-    <canvas data-intro-canvas class="intro-canvas" aria-hidden="true"></canvas>
-    <p data-intro-caption class="intro-caption" aria-hidden="true"><span>{t.heroEyebrow}</span><strong>{t.heroHeading}</strong></p>
-  </div>
-  <script is:inline>
-    (() => {
-      try {
-        if (window.__portfolioInitialPath !== location.pathname || window.scrollY > 40 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        document.documentElement.dataset.intro = "play";
-        const early = new AbortController();
-        const release = () => {
-          early.abort();
-          clearTimeout(window.__portfolioIntroTimer);
-          if (document.documentElement.dataset.intro === "play") {
-            delete document.documentElement.dataset.intro;
-            document.body.style.overflow = document.body.dataset.introOverflow || "";
-            document.querySelectorAll("[data-intro-inert]").forEach((element) => {
-              element.inert = element.dataset.introInert === "true";
-              delete element.dataset.introInert;
-            });
-            document.querySelector("[data-hero-loader]")?.remove();
-          }
-        };
-        window.__portfolioIntroTimer = window.setTimeout(release, 3800);
-        // Tocar la pantalla o Escape omiten la intro aunque el módulo todavía no haya cargado; después los gestiona él.
-        window.__portfolioIntroEarly = early;
-        document.querySelector("[data-hero-loader]")?.addEventListener("click", release, { signal: early.signal });
-        document.addEventListener("keydown", (event) => { if (event.key === "Escape") release(); }, { signal: early.signal });
-      } catch {
-        delete document.documentElement.dataset.intro;
-      }
-    })();
-  </script>
   <div data-hero-stage class="hero-stage">
-    <div class="hero-dark">
-      <canvas data-dark-lineas class="hero-lineas" aria-hidden="true"></canvas>
-      <div class="hero-marquee" aria-hidden="true">
-        <div data-hero-line-one class="hero-marquee-offset"><div class="hero-marquee-track">{[0, 1, 2, 3].map(() => <span>{t.heroMarqueeOne}</span>)}</div></div>
-        <div data-hero-line-two class="hero-marquee-offset"><div class="hero-marquee-track">{[0, 1, 2, 3].map(() => <span>{t.heroMarqueeTwo}</span>)}</div></div>
-      </div>
-    </div>
     <section data-hero class="hero-card" aria-label={t.heroHeading}>
+      <div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
       <canvas data-hero-lineas class="hero-lineas" aria-hidden="true"></canvas>
+      <h2 data-hero-word class="hero-word" aria-label={t.heroWords.join(" ")}>
+        {t.heroWords.map((word) => <span aria-hidden="true"><b>{[...word].map((char) => <i>{char}</i>)}</b></span>)}
+      </h2>
+      {/* Fondo azul que se abre en círculo detrás del retrato al bajar. */}
+      <div data-hero-dark class="hero-dark">
+        <canvas data-dark-lineas class="hero-lineas" aria-hidden="true"></canvas>
+        <div class="hero-marquee" aria-hidden="true">
+          <div data-hero-line-one class="hero-marquee-offset"><div class="hero-marquee-track">{[0, 1, 2, 3].map(() => <span>{t.heroMarqueeOne}</span>)}</div></div>
+          <div data-hero-line-two class="hero-marquee-offset"><div class="hero-marquee-track">{[0, 1, 2, 3].map(() => <span>{t.heroMarqueeTwo}</span>)}</div></div>
+        </div>
+      </div>
       <div data-hero-media class="portrait hero-portrait">
-        <img data-hero-image src={portrait.src} width="1080" height="1440" alt={t.profilePhotoAlt} loading="eager" fetchpriority="high" />
+        <img data-hero-image src={portrait.src} width="1080" height="1440" alt={t.profilePhotoAlt} loading="eager" />
         <img class="portrait-malla" src={mesh.src} width="1080" height="1440" alt="" aria-hidden="true" />
         <canvas data-hero-canvas data-casco={helmet.src} data-malla={mesh.src} aria-hidden="true"></canvas>
       </div>
-      <div data-hero-veil class="hero-veil" aria-hidden="true"></div>
     </section>
-    <svg data-hero-signature class="hero-signature" viewBox="14 0 200 130" fill="none" aria-hidden="true"><path d="M137 37C116 5 38 22 28 76c-8 45 56 50 77 13 9-16 3-24-12-17m42 35c23-30 45-61 58-85-1 32-4 67-1 88m-38-29c15-3 31-4 46-3" pathLength="1" /></svg>
-    <span data-hero-monogram class="hero-monogram" aria-hidden="true">GA</span>
-    <h1 class="hero-sr-only">{t.heroHeading}. {t.heroTagline}</h1>
+    <div data-hero-copy class="hero-copy">
+      <ul class="hero-chips" aria-label={t.heroStackLabel}>
+        {chips.map((chip, i) => (
+          <li data-hero-chip data-depth={chip.depth} class={`chip chip-${i}`}>
+            <span style={`--d:${i * -.8}s`}><img src={chip.icon.src} alt="" width="22" height="22" />{chip.label}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="hero-what">
+        <div class="hero-actions">
+          <a class="hero-primary" href={pageUrl(locale, "projects")} target="_blank" rel="noopener">{t.heroProjectsCta}<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span></a>
+          <a class="hero-secondary" href="https://wa.me/50660058595" target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.05 4.91A9.82 9.82 0 0 0 12.03 2C6.62 2 2.2 6.4 2.2 11.82c0 1.73.45 3.42 1.3 4.9L2 22l5.44-1.42a9.82 9.82 0 0 0 4.58 1.16h.01c5.41 0 9.82-4.4 9.82-9.82A9.75 9.75 0 0 0 19.05 4.91Zm-7.02 15.18h-.01a8.1 8.1 0 0 1-4.12-1.12l-.3-.18-3.23.84.86-3.15-.2-.32a8.14 8.14 0 0 1-1.25-4.33c0-4.49 3.67-8.15 8.17-8.15 2.18 0 4.22.84 5.76 2.39a8.08 8.08 0 0 1 2.38 5.77c0 4.49-3.67 8.15-8.16 8.15Zm4.47-6.11c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.23-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.03-.38-1.95-1.21-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.31-.02-.43-.06-.12-.54-1.3-.74-1.78-.2-.48-.4-.41-.54-.42h-.46c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2 0 1.18.86 2.33.98 2.49.12.16 1.7 2.6 4.12 3.65.58.25 1.03.4 1.38.51.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" /></svg></span>
+            WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
   <script is:inline>
     (() => {
@@ -77,7 +86,8 @@ const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
       const abort = new AbortController();
       const tone = () => {
         const rect = root.getBoundingClientRect();
-        if (rect.top < innerHeight && rect.bottom > 0) document.documentElement.dataset.tono = "claro";
+        const hoja = document.querySelector("[data-hoja]")?.getBoundingClientRect().top ?? rect.bottom;
+        if (rect.top < 64 && Math.min(rect.bottom, hoja) > 64) document.documentElement.dataset.tono = "claro";
         else delete document.documentElement.dataset.tono;
       };
       window.addEventListener("scroll", tone, { passive: true, signal: abort.signal });
@@ -90,16 +100,16 @@ const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
   import "../../utils/hero-animation";
 </script>
 <style>
-  .hero-surface { background: #0a1f1a; }
+  .hero-surface { background: #101b33; }
   .hero-stage { position: relative; overflow: clip; height: 100svh; }
-  .hero-dark { position: absolute; inset: 0; background: #0a1f1a; overflow: hidden; }
+  .hero-dark { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 78%, #2f5fd0 0%, #1b3170 32%, #101b33 70%); overflow: hidden; clip-path: circle(0% at 50% 62%); }
   .hero-lineas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .hero-marquee { position: absolute; top: 48%; left: 0; width: 100%; display: grid; transform: translateY(-50%); overflow: hidden; line-height: .95; white-space: nowrap; opacity: .85; pointer-events: none; }
+  .hero-marquee { position: absolute; top: 44%; left: 0; width: 100%; display: grid; transform: translateY(-50%); overflow: hidden; line-height: .95; white-space: nowrap; opacity: .85; pointer-events: none; }
   .hero-marquee-offset { width: max-content; margin-left: -30vw; }
   .hero-marquee-track { display: flex; width: max-content; animation: hero-marquee 40s linear infinite; }
   .hero-marquee-track span { display: block; padding-right: .7em; font-size: clamp(5rem, 13vw, 14rem); }
-  .hero-marquee-offset:first-child { color: #8fd9bd; font-family: "Bodoni MT", Didot, Georgia, serif; }
-  .hero-marquee-offset:last-child { color: #eef1ef; font-family: "Arial Black", Arial, sans-serif; font-weight: 900; }
+  .hero-marquee-offset:first-child { color: #a9cafa; font-family: "Bodoni MT", Didot, Georgia, serif; }
+  .hero-marquee-offset:last-child { color: #eef3ff; font-family: "Arial Black", Arial, sans-serif; font-weight: 900; }
   .hero-marquee-offset:last-child .hero-marquee-track { animation-direction: reverse; }
   [data-hero-visible="off"] .hero-marquee-track { animation-play-state: paused; }
   @keyframes hero-marquee { to { transform: translateX(-50%); } }
@@ -109,24 +119,67 @@ const mesh = await getImage({ src: meshImage, width: 1080, format: "webp" });
   .portrait img { --desvanecer: 78%; object-fit: cover; mask-image: linear-gradient(to bottom, black var(--desvanecer), transparent calc(var(--desvanecer) + 22%)); }
   .portrait .portrait-malla { opacity: .05; pointer-events: none; mask-image: linear-gradient(to bottom, black 12%, transparent 22%); }
   .portrait canvas { pointer-events: none; z-index: 1; }
-  .hero-veil { position: absolute; inset: 0; background: #0f2b24; opacity: 0; pointer-events: none; }
-  .hero-signature { position: absolute; z-index: 2; left: 50%; top: 48%; width: min(42vw, 38rem); transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
-  .hero-signature path { opacity: 0; stroke: #8fd9bd; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .hero-monogram { position: absolute; z-index: 3; left: 50%; top: calc(48% - 21svh - 2.75rem); transform: translate(-50%, -50%); color: #8fd9bd; font: 700 clamp(1rem, 2vw, 1.5rem) ui-monospace, monospace; opacity: 0; pointer-events: none; }
-  .hero-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  /* Fondo con color: tres manchas suaves que derivan despacio. */
+  .hero-card { background: linear-gradient(165deg, #f3f7ff 0%, #e4edff 48%, #f6f3ff 100%) !important; }
+  .hero-aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .hero-aurora i { position: absolute; width: 62vmax; aspect-ratio: 1; border-radius: 50%; animation: aurora 18s ease-in-out infinite alternate; }
+  .hero-aurora i:nth-child(1) { left: -20vmax; top: -22vmax; background: radial-gradient(closest-side, rgb(88 143 255 / .5), transparent); }
+  .hero-aurora i:nth-child(2) { right: -22vmax; top: -6vmax; background: radial-gradient(closest-side, rgb(141 108 255 / .38), transparent); animation-delay: -6s; }
+  .hero-aurora i:nth-child(3) { left: 24%; bottom: -40vmax; background: radial-gradient(closest-side, rgb(46 206 214 / .45), transparent); animation-delay: -11s; }
+  @keyframes aurora { to { transform: translate3d(6vmax, 4vmax, 0) scale(1.14); } }
+  /* «Desarrollo software» grande y detrás del retrato, en los azules del sitio. */
+  .hero-word { position: absolute; left: 0; right: 0; top: clamp(5rem, 13svh, 8.5rem); display: grid; justify-items: center; font-family: "Manrope Local", sans-serif; font-weight: 800; letter-spacing: -.05em; line-height: .92; text-transform: uppercase; white-space: nowrap; pointer-events: none; user-select: none; }
+  .hero-word span { display: block; overflow: hidden; padding: 0 .08em .03em; font-size: 7.4vw; color: #12275c; }
+  .hero-word span:last-child { font-size: 14.6vw; }
+  .hero-word b { display: block; font-weight: inherit; }
+  .hero-word i { display: inline-block; font-style: normal; }
+  .hero-word span:last-child i { background: linear-gradient(180deg, #12275c 0%, #2f5fd0 55%, rgb(92 170 255 / .25) 100%); background-clip: text; color: transparent; }
+
+  .hero-copy { position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end; justify-content: center; gap: 2rem; padding: 0 clamp(1.25rem, 4vw, 4rem) clamp(1.75rem, 7svh, 4.5rem); pointer-events: none; color: #0e1b3d; }
+  .hero-what { position: relative; z-index: 1; }
+  /* Los dos accesos comparten una sola barra translúcida. */
+  .hero-actions { display: flex; gap: .35rem; padding: .35rem; border-radius: 999px; background: rgb(255 255 255 / .78); backdrop-filter: blur(14px); box-shadow: 0 18px 44px -14px rgb(16 27 51 / .4), inset 0 0 0 1px rgb(255 255 255 / .9); pointer-events: auto; }
+  .hero-actions a { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 52px; border-radius: 999px; font-size: .95rem; font-weight: 700; white-space: nowrap; transition: transform 160ms cubic-bezier(.23, 1, .32, 1), background-color 200ms ease; }
+  .hero-actions a > span { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; }
+  .hero-actions svg { width: 1.25rem; height: 1.25rem; }
+  .hero-primary { padding: 0 .75rem 0 1.5rem; background: #17181c; color: #fff; }
+  .hero-secondary { padding: 0 1.4rem 0 .5rem; color: #101b33; }
+  .hero-secondary > span { background: #25d366; color: #fff; }
+  .hero-actions a:active { transform: scale(.97); }
+  .hero-actions a:focus-visible { outline: 2px solid #2456c9; outline-offset: 3px; }
+  @media (hover: hover) { .hero-primary:hover { background: #33353c; } .hero-secondary:hover { background: #fff; } .hero-actions a > span { transition: transform 220ms cubic-bezier(.23, 1, .32, 1); } .hero-actions a:hover > span { transform: translateX(2px); } }
+
+  .hero-chips { position: absolute; inset: 0; list-style: none; }
+  .chip { position: absolute; }
+  .chip span { display: flex; align-items: center; gap: .55rem; padding: .6rem 1.05rem .6rem .75rem; border-radius: 999px; background: rgb(255 255 255 / .94); box-shadow: 0 14px 32px rgb(30 60 130 / .2); font-size: .86rem; font-weight: 700; animation: flotar 6s ease-in-out var(--d) infinite alternate; }
+  .chip img { width: 22px; height: 22px; object-fit: contain; }
+  @keyframes flotar { to { transform: translateY(-12px); } }
+  .chip-0 { left: 22%; top: 46%; } .chip-1 { left: 68%; top: 43%; } .chip-2 { left: 63%; top: 58%; } .chip-3 { left: 28%; top: 60%; } .chip-4 { left: 71%; top: 72%; }
+  .chip-5 { left: 20%; top: 73%; } .chip-6 { left: 79%; top: 57%; } .chip-7 { left: 10%; top: 59%; } .chip-8 { left: 75%; top: 85%; } .chip-9 { left: 24%; top: 86%; }
+  [data-hero-moving="on"] :is(.hero-aurora i, .chip span),
+  [data-hero-visible="off"] :is(.hero-aurora i, .chip span) { animation-play-state: paused; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* En pantallas angostas el texto va abajo, sobre un velo claro. */
+  @media (max-width: 1023px) {
+    .hero-copy { padding-bottom: 1.4rem; }
+    .hero-copy::before { content: ""; position: absolute; inset: auto 0 0; height: 28%; background: linear-gradient(transparent, rgb(238 243 255 / .93) 55%, #eef3ff); }
+    .hero-word { top: 10.5rem; }
+    .hero-word span { font-size: 11vw; }
+    .hero-word span:last-child { font-size: 18.6vw; }
+    .chip span { padding: .4rem .7rem .4rem .5rem; font-size: .72rem; gap: .35rem; }
+    .chip img { width: 18px; height: 18px; }
+    .chip-0 { left: 3%; top: 40%; } .chip-1 { left: auto; right: 3%; top: 39%; } .chip-2 { left: auto; right: 3%; top: 49%; } .chip-3 { left: 3%; top: 50%; } .chip-4 { left: auto; right: 4%; top: 59%; }
+    .chip-5 { left: 4%; top: 60%; } .chip-6 { left: auto; right: 3%; top: 69%; } .chip-7 { left: 3%; top: 70%; } .chip-8 { left: 8%; top: 79%; } .chip-9 { left: auto; right: 8%; top: 78%; }
+  }
+  @media (max-height: 560px) { .chip { display: none; } }
   /* El retrato baja para que la cabeza respire por debajo de la cabecera. */
   @media (min-width: 768px) { .portrait { height: min(94svh, 133.333vw); bottom: -8svh; } .portrait img { --desvanecer: 70%; } .portrait .portrait-malla { mask-image: linear-gradient(to bottom, black 12%, transparent 22%); } }
-  @media (max-width: 767px) { .portrait { height: min(calc(100svh - 6rem), 160vw); } .hero-signature { width: 84vw; } .hero-monogram { top: calc(48% - 31vw - 2.75rem); } }
+  @media (max-width: 767px) { .portrait { height: min(calc(100svh - 6rem), 160vw); } }
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .hero-surface { height: 560svh; }
+    .hero-surface { height: 215svh; }
     .hero-surface .hero-stage { position: sticky; top: 0; }
     .hero-surface .hero-card { position: absolute; inset: 0; }
   }
-  @media (prefers-reduced-motion: reduce), (scripting: none) { .hero-marquee-track { animation: none; } }
-  :global(.intro) { display: none; position: fixed; inset: 0; z-index: 9999; background: linear-gradient(to bottom, #3a8f79, #2f7a68 30%, #14473a 65%, #0a1f1a); overflow: hidden; touch-action: none; outline: none; cursor: pointer; }
-  :global(html[data-intro="play"] .intro) { display: block; }
-  :global(.intro-canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
-  :global(.intro-caption) { position: absolute; left: 0; right: 0; display: grid; justify-items: center; gap: .35rem; text-align: center; text-transform: uppercase; font-family: "Bahnschrift", sans-serif; line-height: 1; opacity: 0; white-space: nowrap; pointer-events: none; }
-  .intro-caption span { font-size: clamp(.75rem, 1.3vw, 1rem); font-weight: 600; letter-spacing: .16em; color: #8fd9bd; }
-  .intro-caption strong { font-size: clamp(1.7rem, min(5vw, 7vh), 3.25rem); font-weight: 700; color: #eef1ef; }
+  @media (prefers-reduced-motion: reduce), (scripting: none) { .hero-marquee-track, .hero-aurora i, .chip span { animation: none; } }
 </style>

@@ -5,7 +5,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 export { gsap, ScrollTrigger };
 
-const PAGE_INTRO_READY_EVENT = "page:intro-ready";
 let refreshFrame = 0;
 
 export const splitRevealText = (elements: NodeListOf<HTMLElement>) => {
@@ -47,10 +46,6 @@ export const queueScrollRefresh = () => {
     ScrollTrigger.refresh();
     refreshFrame = 0;
   });
-};
-
-export const signalPageIntroReady = () => {
-  document.dispatchEvent(new CustomEvent(PAGE_INTRO_READY_EVENT));
 };
 
 export const onAstroPageLoad = (callback: () => void) => {
