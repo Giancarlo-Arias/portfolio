@@ -1,11 +1,10 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { Image } from "astro:assets";
-import portrait from "../../assets/images/profile/giancarlo-saco-abierto.png";
-import helmet from "../../assets/images/profile/giancarlo-casco-negro.webp";
-import tallerImage from "../../assets/images/taller-alpha-site.webp";
-import posImage from "../../assets/images/pos-restaurantes-site.webp";
-import posmoviImage from "../../assets/images/posmovi-site.webp";
+import faceImage from "../../assets/images/profile/giancarlo-saco-abierto.png";
+import studioImage from "../../assets/images/cierre-estudio.webp";
+import jimnyImage from "../../assets/images/suzuki-jimny-poster.webp";
+import studyImage from "../../assets/images/studyai-poster.webp";
 import { getMessages } from "../../i18n";
 import type { Locale, PageId } from "../../i18n/types";
 
@@ -27,11 +26,19 @@ const isActive = (href: string) => {
   return sinBarra(currentPath).startsWith(sinBarra(href));
 };
 
-const projects = [tallerImage, posImage, posmoviImage];
+// Una imagen por enlace; `person` encuadra la cara de los retratos recortados.
+const gallery = [
+  { image: jimnyImage, person: false, position: "center" },
+  { image: studyImage, person: false, position: "70% center" },
+  { image: faceImage, person: true, position: "top" },
+  { image: studioImage, person: false, position: "78% center" },
+];
 
 const links = [
   { id: "home", href: homeUrl, label: t.navigation.home },
+  { id: "projects", href: getRelativeLocaleUrl(locale, locale === "es" ? "proyectos" : "projects"), label: t.projects.title },
   { id: "about", href: `${homeUrl}#about`, label: t.navigation.about, active: false },
+  { id: "desk", href: getRelativeLocaleUrl(locale, locale === "es" ? "escritorio" : "desk"), label: t.desk.title },
   { id: "contact", href: contactUrl, label: t.navigation.contact },
 ];
 // El relieve se calcula una vez durante el renderizado, sin trabajo en el navegador.
@@ -74,16 +81,15 @@ const characters = (label: string) => Array.from(label);
   <nav class="site-nav-bar relative z-10 w-full">
     <div class="site-nav-row">
       <a href={homeUrl} class="marca" aria-label={`Giancarlo Arias, ${t.navigation.home}`}>
-        <span class="marca-nombre">Giancarlo</span>
-        <span class="marca-apellido">Arias</span>
+        <span class="marca-texto">
+          <span class="marca-nombre">Giancarlo</span>
+          <span class="marca-apellido">Arias</span>
+        </span>
       </a>
-      <svg class="marca-monograma" viewBox="0 0 196 140" fill="currentColor" aria-hidden="true">
-        <path fill-rule="evenodd" d="M22 0H90V42H60V30H32V110H60V86H48V62H90V140H22L0 118V22ZM118 0H174L196 22V140H162V104H130V140H96V22ZM130 30V74H162V30Z" />
-      </svg>
       <div class="marca-acciones">
         <a href="https://wa.me/50660058595" target="_blank" rel="noreferrer" class="marca-cta" aria-label={t.navigation.whatsapp}>
           <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.05 4.91A9.82 9.82 0 0 0 12.03 2C6.62 2 2.2 6.4 2.2 11.82c0 1.73.45 3.42 1.3 4.9L2 22l5.44-1.42a9.82 9.82 0 0 0 4.58 1.16h.01c5.41 0 9.82-4.4 9.82-9.82A9.75 9.75 0 0 0 19.05 4.91Zm-7.02 15.18h-.01a8.1 8.1 0 0 1-4.12-1.12l-.3-.18-3.23.84.86-3.15-.2-.32a8.14 8.14 0 0 1-1.25-4.33c0-4.49 3.67-8.15 8.17-8.15 2.18 0 4.22.84 5.76 2.39a8.08 8.08 0 0 1 2.38 5.77c0 4.49-3.67 8.15-8.16 8.15Zm4.47-6.11c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.23-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.03-.38-1.95-1.21-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.31-.02-.43-.06-.12-.54-1.3-.74-1.78-.2-.48-.4-.41-.54-.42h-.46c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2 0 1.18.86 2.33.98 2.49.12.16 1.7 2.6 4.12 3.65.58.25 1.03.4 1.38.51.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" /></svg>
-          <span class="rolling-label" aria-hidden="true">{characters(t.navigation.whatsapp).map((char, index) => <span class="letter-mask" style={`--letter: ${index}`}><span class="letter-track"><span>{char}</span><span>{char}</span></span></span>)}</span>
+          <span class="marca-cta-label">{t.navigation.whatsapp}</span>
         </a>
         <button data-nav-toggle type="button" aria-expanded="false" aria-controls="mobile-navigation" aria-label={t.navigation.openMenu} class="menu-toggle">
           <span class="menu-toggle-line menu-toggle-line-top" aria-hidden="true"></span>
@@ -99,23 +105,19 @@ const characters = (label: string) => Array.from(label);
     </svg>
     <div class="menu-layout">
       <div class="menu-gallery" aria-hidden="true">
-        <div class="menu-image menu-portrait" data-image-index="0" style="--i: 0">
-          <Image src={portrait} alt="" width={720} loading="lazy" />
-          <Image src={helmet} alt="" width={720} loading="lazy" class="menu-helmet" />
-        </div>
-        {projects.map((image, index) => <div class="menu-image" data-image-index={index + 1} style={`--i: ${index + 1}`}><Image src={image} alt="" width={720} loading="lazy" /></div>)}
+        {gallery.map(({ image, person, position }, index) => <div class:list={["menu-image", { "menu-portrait": person }]} data-image-index={index} style={`--i: ${index}; --image-position: ${position}`}><Image src={image} alt="" width={720} loading="lazy" /></div>)}
       </div>
       <div class="menu-content">
         <nav aria-label={t.navigation.openMenu} class="menu-links">
           {links.map((link, index) => {
             const active = "active" in link ? link.active : isActive(link.href);
-            return <a data-nav-link data-image-target={index} href={link.href} aria-label={link.label} aria-current={active && link.id !== "about" ? "page" : undefined} class:list={["menu-link", { "is-active": active }]} style={`--i: ${index}`}>
+            return <a data-nav-link data-image-target={Math.min(index, 3)} href={link.href} aria-label={link.label} aria-current={active && link.id !== "about" ? "page" : undefined} class:list={["menu-link", { "is-active": active }]} style={`--i: ${index}`}>
               <span class="menu-link-reveal rolling-label" aria-hidden="true">{characters(link.label).map((char, charIndex) => char === " " ? <span class="letter-space">&nbsp;</span> : <span class="letter-mask" style={`--letter: ${charIndex}`}><span class="letter-track"><span>{char}</span><span>{char}</span></span></span>)}</span>
-              {active && <svg class="active-wave" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9C50 9 80 6 110 11S175 17 200 10S260 7 300 9" pathLength="1" fill="none" stroke="#8fd9bd" stroke-width="4" vector-effect="non-scaling-stroke" /></svg>}
+              {active && <svg class="active-wave" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9C50 9 80 6 110 11S175 17 200 10S260 7 300 9" pathLength="1" fill="none" stroke="var(--abrigo-claro)" stroke-width="4" vector-effect="non-scaling-stroke" /></svg>}
             </a>;
           })}
         </nav>
-        <div class="menu-footer"><a data-nav-link href="https://wa.me/50660058595" target="_blank" rel="noreferrer" aria-label={t.navigation.whatsapp}><span class="rolling-label" aria-hidden="true">{characters(t.navigation.whatsapp).map((char, index) => <span class="letter-mask" style={`--letter: ${index}`}><span class="letter-track"><span>{char}</span><span>{char}</span></span></span>)}</span></a><span>Giancarlo Arias</span></div>
+        <div class="menu-footer"><a data-nav-link href="https://wa.me/50660058595" target="_blank" rel="noreferrer" aria-label={t.navigation.whatsapp}><span>{t.navigation.whatsapp}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke-linecap="round" stroke-linejoin="round" /></svg></a><span>Giancarlo Arias</span></div>
       </div>
     </div>
   </div>
@@ -257,42 +259,44 @@ const characters = (label: string) => Array.from(label);
   .site-nav-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4.5rem; padding: 0 1rem; color: var(--abrigo-profundo); }
   :global(html[data-tono="oscuro"]) [data-site-nav]:not([data-menu-open]) .site-nav-row, [data-site-nav][data-menu-open] .site-nav-row { color: var(--abrigo-crema); }
   @media (min-width: 768px) { .site-nav-row { height: 5.25rem; padding: 0 1.75rem; } }
-  .marca { display: grid; min-height: 44px; align-content: center; line-height: .86; text-transform: uppercase; transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+  .marca-texto { display: grid; }
+  .marca { display: flex; align-items: center; gap: .65rem; min-height: 44px; line-height: .86; text-transform: uppercase; transition: transform 200ms cubic-bezier(.23,1,.32,1); }
   .marca-nombre { font-family: "Bodoni MT", Didot, "Bodoni 72", "Playfair Display", Georgia, serif; font-size: clamp(1.3rem, 2.3vw, 2rem); font-weight: 400; letter-spacing: -.025em; }
   .marca-apellido { font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-size: clamp(1.45rem, 2.55vw, 2.22rem); font-weight: 900; letter-spacing: -.055em; }
-  .marca-monograma { position: absolute; left: 50%; top: 50%; width: 2.25rem; transform: translate(-50%, -50%) skewX(-12deg); pointer-events: none; transition: opacity 200ms cubic-bezier(.23,1,.32,1); }
-  @media (max-width: 519px) { .marca-monograma { display: none; } }
-  :global(html[data-tono="oscuro"]) [data-site-nav]:not([data-menu-open]) .marca-monograma { opacity: 0; }
   .marca-acciones { display: flex; align-items: center; gap: .5rem; }
   .marca-cta, .menu-toggle { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border-radius: 8px; transition: transform 200ms cubic-bezier(.23,1,.32,1); }
-  .marca-cta { gap: .45rem; padding: 0 .8rem; color: #f4f7f5; background: #2f7a68; font-family: "Bahnschrift", "Roboto Condensed", "Arial Narrow", system-ui; font-stretch: condensed; font-size: .75rem; font-weight: 700; letter-spacing: .01em; text-transform: uppercase; }
-  .marca-cta svg { width: 15px; height: 15px; }
-  :global(html[data-tono="oscuro"]) .marca-cta, [data-menu-open] .marca-cta { color: #0a1f1a; background: #8fd9bd; }
-  @media (max-width: 439px) { .marca-cta { width: 44px; padding: 0; } .marca-cta .rolling-label { display: none; } }
+  .marca-cta { gap: .5rem; padding: 0 1rem; border-radius: 999px; color: #17181c; background: #fff; box-shadow: inset 0 0 0 1px rgb(23 24 28 / .16); font-family: system-ui, sans-serif; font-size: .8rem; font-weight: 650; letter-spacing: -.01em; transition: filter 180ms ease, color 180ms ease, transform 180ms ease; }
+  .marca-cta svg { width: 19px; height: 19px; color: #1f9d55; }
+  @media (min-width: 900px) { .site-nav-row { padding-inline: 1.75rem; } }
+  :global(html[data-tono="oscuro"]) .marca-cta, [data-menu-open] .marca-cta { color: #17181c; background: #fff; }
+  @media (max-width: 439px) { .marca-cta { width: 44px; padding: 0; } .marca-cta-label { display: none; } }
   .menu-toggle { width: 44px; border: 1.5px solid currentColor; color: inherit; background: transparent; cursor: pointer; }
   /* Con el menú abierto el botón de cerrar se rellena para que se vea de inmediato. */
-  .menu-toggle[aria-expanded="true"] { color: #0a1f1a; border-color: #8fd9bd; background: #8fd9bd; }
+  .menu-toggle[aria-expanded="true"] { color: var(--abrigo-profundo); border-color: var(--abrigo-claro); background: var(--abrigo-claro); }
   .menu-toggle-line { position: absolute; left: 11px; top: 50%; width: 20px; height: 2px; border-radius: 99px; background: currentColor; transform-origin: left center; transition: transform 300ms cubic-bezier(.23,1,.32,1); }
   .menu-toggle-line-top { transform: translateY(-4px); }
   .menu-toggle-line-bottom { transform: translateY(4px) scaleX(.7); }
   .menu-toggle[aria-expanded="true"] .menu-toggle-line-top { transform: translate(3px, -7px) rotate(45deg); }
   .menu-toggle[aria-expanded="true"] .menu-toggle-line-bottom { transform: translate(3px, 7px) rotate(-45deg); }
-  .site-nav-panel { overflow-y: auto; background: #13271f; color: #f4f7f5; clip-path: ellipse(100% 0% at 50% 0%); transition: clip-path 400ms cubic-bezier(.23,1,.32,1); }
+  .site-nav-panel { overflow-y: auto; background: linear-gradient(135deg, #101b33 0%, #172a5c 52%, #2f5fd0 100%); color: #eef3ff; clip-path: ellipse(100% 0% at 50% 0%); transition: clip-path 400ms cubic-bezier(.23,1,.32,1); }
   .site-nav-panel[data-open] { clip-path: ellipse(150% 150% at 50% 0%); transition-duration: 600ms; }
   .site-nav-panel[hidden] { display: none; }
-  .menu-contours { position: absolute; inset: 0; width: 100%; height: 100%; color: #b9c9c2; opacity: .1; pointer-events: none; }
+  .menu-contours { position: absolute; inset: 0; width: 100%; height: 100%; color: #a9cafa; opacity: .14; pointer-events: none; }
   .menu-layout { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 100%; gap: 5vw; padding: calc(env(safe-area-inset-top) + 5.5rem) 6vw max(1rem, env(safe-area-inset-bottom)); }
   .menu-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; width: 100%; max-width: min(35rem, 62svh); justify-self: center; }
-  .menu-image { position: relative; overflow: hidden; aspect-ratio: 23 / 25; background: #2f7a68; transform: translateY(var(--gallery-shift, 0px)); }
+  .menu-image { position: relative; overflow: hidden; aspect-ratio: 23 / 25; border-radius: 14px; background: linear-gradient(165deg, #e4edff, #a9cafa 55%, #2f5fd0); transform: translateY(var(--gallery-shift, 0px)); }
   .menu-image:nth-child(even) { transform: translateY(calc(-1.5rem - var(--gallery-shift, 0px))); }
-  .menu-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: top; filter: grayscale(1); transition: filter 450ms cubic-bezier(.23,1,.32,1); }
-  .menu-portrait img { transform: scale(1.7); transform-origin: 47% 16%; }
-  .menu-image::after { content: ""; position: absolute; inset: 0; background: #2f7a68; opacity: .35; pointer-events: none; transition: opacity 450ms cubic-bezier(.23,1,.32,1); }
-  .menu-gallery[data-highlight="0"] .menu-image:nth-child(1) img, .menu-gallery[data-highlight="1"] .menu-image:nth-child(2) img, .menu-gallery[data-highlight="2"] .menu-image:nth-child(3) img { filter: none; }
-  .menu-gallery[data-highlight="0"] .menu-image:nth-child(1)::after, .menu-gallery[data-highlight="1"] .menu-image:nth-child(2)::after, .menu-gallery[data-highlight="2"] .menu-image:nth-child(3)::after { opacity: 0; }
+  .menu-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: scale 600ms cubic-bezier(.23,1,.32,1); }
+  .menu-image:not(.menu-portrait) img { object-position: var(--image-position, center); }
+  .menu-portrait img { transform: scale(1.55); transform-origin: 50% 12%; }
+  .menu-image::after { content: ""; position: absolute; inset: 0; background: #101b33; opacity: 0; pointer-events: none; transition: opacity 450ms cubic-bezier(.23,1,.32,1); }
+  /* Al señalar un enlace, su imagen se acerca y las demás se atenúan. */
+  .menu-gallery[data-highlight] .menu-image::after { opacity: .55; }
+  .menu-gallery[data-highlight="0"] .menu-image:nth-child(1)::after, .menu-gallery[data-highlight="1"] .menu-image:nth-child(2)::after, .menu-gallery[data-highlight="2"] .menu-image:nth-child(3)::after, .menu-gallery[data-highlight="3"] .menu-image:nth-child(4)::after { opacity: 0; }
+  .menu-gallery[data-highlight="0"] .menu-image:nth-child(1) img, .menu-gallery[data-highlight="1"] .menu-image:nth-child(2) img, .menu-gallery[data-highlight="2"] .menu-image:nth-child(3) img, .menu-gallery[data-highlight="3"] .menu-image:nth-child(4) img { scale: 1.06; }
   .menu-content { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
   .menu-links { display: grid; justify-items: center; width: 100%; }
-  .menu-link { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; color: #f4f7f5; font-family: "Bahnschrift", "Arial Narrow", "Arial Black", sans-serif; font-stretch: condensed; font-size: clamp(2.6rem, 4.6vw, 4.6rem); font-weight: 900; line-height: .95; letter-spacing: -.035em; text-align: center; text-transform: uppercase; transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+  .menu-link { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; color: #eef3ff; font-family: "Bahnschrift", "Arial Narrow", "Arial Black", sans-serif; font-stretch: condensed; font-size: clamp(2.6rem, 4.6vw, 4.6rem); font-weight: 900; line-height: .95; letter-spacing: -.035em; text-align: center; text-transform: uppercase; transition: transform 200ms cubic-bezier(.23,1,.32,1); }
   .rolling-label { display: inline-flex; white-space: nowrap; }
   .letter-mask { display: inline-block; height: 1.12em; overflow: hidden; }
   .letter-track { display: block; transition: transform 420ms cubic-bezier(.65,0,.35,1); transition-delay: calc(var(--letter) * 22ms); }
@@ -304,32 +308,49 @@ const characters = (label: string) => Array.from(label);
   .menu-link .letter-track { transition-duration: 450ms; transition-delay: calc(var(--letter) * 25ms); }
   .menu-link-reveal { transform: translateY(105%); opacity: 0; transition: transform 500ms cubic-bezier(.23,1,.32,1), opacity 500ms cubic-bezier(.23,1,.32,1); }
   [data-open] .menu-link-reveal { transform: translateY(0); opacity: 1; transition-delay: calc(100ms + var(--i) * 60ms); }
-  .menu-link.is-active { color: #b9c9c2; }
+  .menu-link.is-active { color: #a9cafa; }
   .active-wave { position: absolute; top: 40%; left: -4%; width: 108%; height: .3em; overflow: visible; pointer-events: none; }
   .active-wave path { stroke-dasharray: 1; stroke-dashoffset: 1; }
   [data-open] .active-wave path { animation: draw-wave 700ms cubic-bezier(.23,1,.32,1) 250ms forwards; }
   @keyframes draw-wave { to { stroke-dashoffset: 0; } }
   .menu-footer { display: flex; align-items: center; justify-content: center; gap: 2rem; margin-top: 2rem; font-family: "Bahnschrift", "Roboto Condensed", "Arial Narrow", system-ui; font-stretch: condensed; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: 0; transition: opacity 400ms cubic-bezier(.23,1,.32,1); }
-  .menu-footer a { display: inline-flex; align-items: center; min-height: 44px; transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+  .menu-footer a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 1rem; border: 1px solid rgb(238 243 255 / 35%); border-radius: 999px; color: #eef3ff; transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease; }
+  .menu-footer a svg { width: 1rem; height: 1rem; }
   [data-open] .menu-footer { opacity: 1; transition-delay: 300ms; }
   .marca:active, .marca-cta:active, .menu-toggle:active, .menu-link:active, .menu-footer a:active, .menu-noscript a:active { transform: scale(.97); }
   .marca:focus-visible, .marca-cta:focus-visible, .menu-toggle:focus-visible, .menu-link:focus-visible, .menu-footer a:focus-visible, .menu-noscript a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  .marca-cta:focus-visible { outline-color: #315c9c; }
+  :global(html[data-tono="oscuro"]) .marca-cta:focus-visible, [data-menu-open] .marca-cta:focus-visible { outline-color: #d8e8ff; }
   .marca-cta:focus-visible .letter-track, .menu-link:focus-visible .letter-track, .menu-footer a:focus-visible .letter-track { transform: translateY(-50%); }
-  .menu-link:focus-visible { color: #8fd9bd; }
+  .menu-link:focus-visible { color: var(--abrigo-claro); }
   .menu-toggle:not([aria-expanded="true"]):focus-visible .menu-toggle-line-top { transform: translateY(-4px) scaleX(.7); }
   .menu-toggle:not([aria-expanded="true"]):focus-visible .menu-toggle-line-bottom { transform: translateY(4px); }
   .menu-noscript { display: flex; flex-wrap: wrap; gap: 1rem; padding: .5rem 1rem; background: var(--abrigo-oscuro); color: var(--abrigo-crema); }
   .menu-noscript a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (hover: hover) and (pointer: fine) {
+    .marca-cta:hover { filter: brightness(1.12); }
+    .menu-footer a:hover { border-color: #a9cafa; background: rgb(169 202 250 / 14%); }
     .marca-cta:hover .letter-track, .menu-link:hover .letter-track, .menu-footer a:hover .letter-track { transform: translateY(-50%); }
-    .menu-link:hover { color: #8fd9bd; }
+    .menu-link:hover { color: var(--abrigo-claro); }
     .menu-toggle:not([aria-expanded="true"]):hover .menu-toggle-line-top { transform: translateY(-4px) scaleX(.7); }
     .menu-toggle:not([aria-expanded="true"]):hover .menu-toggle-line-bottom { transform: translateY(4px); }
-    .menu-image:hover img { filter: none !important; }
+    .menu-image:hover img { scale: 1.06; }
     .menu-image:hover::after { opacity: 0 !important; }
   }
   @media (max-width: 767px) { .menu-layout { display: flex; justify-content: center; padding-inline: 1rem; } .menu-gallery { display: none; } .menu-content { width: 100%; } .menu-link { font-size: clamp(2.6rem, 10vw, 4.6rem); } }
+  /* Entrada de la cabecera: el nombre sube desde su máscara y las acciones bajan después. */
+  @media (prefers-reduced-motion: no-preference) {
+    .marca-nombre, .marca-apellido { animation: marca-entra .9s cubic-bezier(.16, 1, .3, 1) .1s backwards; }
+    .marca-apellido { animation-delay: .2s; }
+    .marca-cta { animation: accion-entra .8s cubic-bezier(.16, 1, .3, 1) .45s backwards; }
+    .menu-toggle { animation: accion-entra .8s cubic-bezier(.16, 1, .3, 1) .55s backwards; }
+    .menu-toggle-line { animation: linea-entra .6s cubic-bezier(.16, 1, .3, 1) .9s backwards; }
+  }
+  @keyframes marca-entra { from { translate: 0 100%; clip-path: inset(0 0 100% 0); opacity: 0; } to { translate: 0 0; clip-path: inset(-20% -10% -20% -10%); opacity: 1; } }
+  @keyframes accion-entra { from { translate: 0 -1.4rem; opacity: 0; } }
+  @keyframes linea-entra { from { width: 0; } }
   @media (prefers-reduced-motion: reduce) {
+    .marca-cta { animation: none; }
     .site-nav-panel, .site-nav-panel[data-open] { clip-path: none; opacity: 0; transition: opacity 180ms cubic-bezier(.23,1,.32,1); }
     .site-nav-panel[data-open] { opacity: 1; }
     .menu-link-reveal, [data-open] .menu-link-reveal { transform: none; opacity: 1; transition: none; }

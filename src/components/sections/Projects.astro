@@ -1,77 +1,115 @@
 ---
 import { Image } from "astro:assets";
-import alpha from "../../assets/images/taller-alpha-site.webp";
-import restaurants from "../../assets/images/pos-restaurantes-site.webp";
-import posmovi from "../../assets/images/posmovi-site.webp";
 import type { Locale } from "../../i18n/types";
+import { getMessages } from "../../i18n";
+import { pageUrl } from "../../i18n/routes";
+import { groupLabels, projects } from "../../data/projects";
 
 const locale = (Astro.currentLocale ?? "es") as Locale;
 const copy = {
-  es: {
-    eyebrow: "Trabajo profesional",
-    title: "Proyectos seleccionados.",
-    intro: "Productos publicados en los que he participado profesionalmente.",
-    contribution: "Participación profesional en desarrollo web",
-    open: "Abrir sitio",
-    projects: [
-      { name: "Taller Alpha", type: "Software para talleres", description: "Órdenes, operación e inventario para talleres automotrices.", href: "https://talleralpha.com/", image: alpha, alt: "Dashboard público de Taller Alpha" },
-      { name: "POS Restaurantes", type: "Software gastronómico", description: "Ventas, inventario y operación conectados para restaurantes.", href: "https://posrestaurantes.com/", image: restaurants, alt: "Inventario web público de POS Restaurantes" },
-      { name: "Posmovi", type: "Punto de venta", description: "Cobros y gestión comercial para distintos negocios.", href: "https://posmovi.com/", image: posmovi, alt: "Módulo público de punto de venta de Posmovi" },
-    ],
-  },
-  en: {
-    eyebrow: "Professional work",
-    title: "Selected projects.",
-    intro: "Published products I have worked on professionally.",
-    contribution: "Professional work in web development",
-    open: "Open website",
-    projects: [
-      { name: "Taller Alpha", type: "Workshop software", description: "Orders, operations, and inventory for automotive workshops.", href: "https://talleralpha.com/", image: alpha, alt: "Taller Alpha website preview" },
-      { name: "POS Restaurantes", type: "Restaurant software", description: "Connected sales, inventory, and operations for restaurants.", href: "https://posrestaurantes.com/", image: restaurants, alt: "POS Restaurantes website preview" },
-      { name: "Posmovi", type: "Point of sale", description: "Payments and commercial management for different businesses.", href: "https://posmovi.com/", image: posmovi, alt: "Posmovi website preview" },
-    ],
-  },
-} satisfies Record<Locale, { eyebrow: string; title: string; intro: string; contribution: string; open: string; projects: { name: string; type: string; description: string; href: string; image: ImageMetadata; alt: string }[] }>;
-
-const t = copy[locale];
+  es: { heading: "Portafolio de Giancarlo Arias", role: "Desarrollador de software", title: "Proyectos web seleccionados.", open: "Abrir sitio", soon: "En desarrollo", detail: "Ver detalle de cada proyecto" },
+  en: { heading: "Giancarlo Arias’ portfolio", role: "Software developer", title: "Selected web projects.", open: "Open website", soon: "In progress", detail: "See each project in detail" },
+};
+const messages = getMessages(locale);
+const t = {
+  ...copy[locale],
+  projects: projects.map((project) => ({ ...project, name: project.localName?.[locale] ?? project.name, highlights: project.highlights[locale].slice(0, 3), type: project.type[locale], description: project.description[locale], alt: project.alt[locale] })),
+};
 ---
 
-<section id="projects" data-projects class="projects-surface relative overflow-hidden px-6 py-20 text-[var(--text-main)] md:py-28 lg:px-10">
-  <div class="mx-auto max-w-7xl 2xl:max-w-[110rem]">
-    <header data-project-reveal class="mb-10 flex flex-col justify-between gap-5 border-b border-[var(--text-main)]/15 pb-7 md:mb-12 md:flex-row md:items-end">
+<section id="projects" data-projects class="story">
+  <div class="story-stage" data-story-stage>
+    <div class="story-top">
       <div>
-        <p class="mb-4 text-xs font-semibold uppercase tracking-[.2em] text-[var(--brand)]">{t.eyebrow}</p>
-        <h2 class="text-[clamp(2.4rem,4.5vw,5rem)] font-semibold leading-none tracking-[-.06em]">{t.title}</h2>
+        <h1 class="story-heading">{t.heading.split(" ").map((word, index) => (<Fragment><span class="word" style={`--w: ${index}`}><span>{word}</span></span>{" "}</Fragment>))}</h1>
+        <p class="story-eyebrow">{t.role}</p>
       </div>
-      <p class="max-w-[22rem] text-sm leading-6 text-[#52645f] md:text-base">{t.intro}</p>
-    </header>
+      <div class="story-side">
+        <a class="story-link" href={pageUrl(locale, "projects")} target="_blank" rel="noopener">{t.detail}</a>
+        <a class="story-link" href={pageUrl(locale, "desk")} target="_blank" rel="noopener">{messages.desk.enter}</a>
+        <p class="story-count" aria-hidden="true"><b data-story-current>01</b> / {String(t.projects.length).padStart(2, "0")}</p>
+      </div>
+    </div>
 
-    <div class="projects-grid">
-      {t.projects.map((project) => (
-        <article data-project-item class="project-card">
-          <a href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`${t.open}: ${project.name}`} class="project-visual">
-            <span class="project-browser" aria-hidden="true">
-              <span class="project-browser-dots"><i></i><i></i><i></i></span>
-              <span class="project-browser-address">{new URL(project.href).hostname}</span>
-              <svg class="project-browser-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 17 17 7M8 7h9v9" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            </span>
-            <span class="project-preview">
-              <Image src={project.image} alt={project.alt} loading="lazy" class="project-preview-strip" />
-            </span>
-          </a>
-          <div class="project-info">
-            <p class="project-type">{project.type}</p>
-            <div class="project-heading">
-              <h3>{project.name}</h3>
-              <a href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`${t.open}: ${project.name}`} class="project-link">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              </a>
-            </div>
-            <p class="project-description">{project.description}</p>
-            <p class="project-contribution">{t.contribution}</p>
-          </div>
-        </article>
+    <h2 class="sr-only">{t.title}</h2>
+
+    <div class="story-titles" aria-hidden="true">
+      {t.projects.map((project, index) => (
+        <div class="story-title" data-story-title data-active={index === 0 ? "true" : undefined}>
+          <p class="story-type">{project.type}</p>
+          <p class="story-name" data-long={project.name.length > 18 ? "true" : undefined}>{project.name}</p>
+        </div>
       ))}
+    </div>
+
+    <ul class="gallery" data-gallery>
+      {t.projects.map((project, index) => {
+        return (
+          <li class="panel" data-panel>
+            <div class="window" role="img" aria-label={project.alt}>
+              <span class="bar">
+                <span class="lights"><i></i><i></i><i></i></span>
+                <span class="host">{project.href ? new URL(project.href).hostname : t.soon}</span>
+                <span class="load"></span>
+              </span>
+              <span class="win" aria-hidden="true">
+                {!project.image ? (
+                  // Aún no hay capturas: una vista dibujada, sin inventar la interfaz final.
+                  <span class="screen wip">
+                    <span class="wip-grid">{Array.from({ length: 12 }, (_, i) => <i style={`--i: ${i}`}></i>)}</span>
+                    <b>{t.soon}</b>
+                  </span>
+                ) : project.recording ? (
+                  // Grabación de la portada real, con sus animaciones al hacer scroll.
+                  <video class="screen" src={project.recording} poster={project.image.src} muted loop playsinline preload="none" data-story-film></video>
+                ) : project.video ? (
+                  // La misma página del sitio, con su video en el lugar de la portada.
+                  <span class="strip page" data-story-strip>
+                    <Image src={project.image} alt="" widths={[640, 960]} sizes="(min-width: 900px) 46vw, 80vw" loading="eager" decoding="async" class="shot" />
+                    <video class="film" src={project.video} poster={project.videoPoster?.src} muted playsinline preload="none" data-story-film></video>
+                  </span>
+                ) : project.still ? (
+                  <Image src={project.image} alt="" widths={[640, 960, 1440]} sizes="(min-width: 900px) 46vw, 80vw" loading="eager" decoding="async" class="screen" />
+                ) : (
+                  <Image src={project.image} alt="" widths={[640, 960]} quality={92} sizes="(min-width: 900px) 46vw, 80vw" loading={index < 2 ? "eager" : "lazy"} decoding="async" class="strip" data-story-strip />
+                )}
+              </span>
+            </div>
+            <p class="panel-name"><b>{project.name}</b><small>{project.type}</small></p>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="story-facts" aria-hidden="true">
+      {t.projects.map((project, index) => (
+        <ul data-story-fact data-active={index === 0 ? "true" : undefined}>
+          {project.highlights.map((item) => <li>{item}</li>)}
+        </ul>
+      ))}
+    </div>
+
+    <div class="story-info">
+      <div class="story-infos" aria-hidden="true">
+        {t.projects.map((project, index) => (
+          <p class="story-desc" data-story-desc data-active={index === 0 ? "true" : undefined}>{project.description}</p>
+        ))}
+      </div>
+      <ul class="story-nav">
+        {t.projects.map((project, index) => {
+          const Item = project.href ? "a" : "span";
+          const link = project.href ? { href: project.href, target: "_blank", rel: "noopener noreferrer", "aria-label": `${t.open}: ${project.name}` } : {};
+          return (
+            <li>
+              {project.group !== t.projects[index - 1]?.group && <p class="story-group">{groupLabels[locale][project.group]}</p>}
+              <Item {...link} data-story-link data-active={index === 0 ? "true" : undefined}>
+                <span>{project.name}</span>
+                {project.href && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke-linecap="round" stroke-linejoin="round" /></svg>}
+              </Item>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   </div>
 </section>
@@ -79,32 +117,137 @@ const t = copy[locale];
 <script>import "../../utils/projects-animation";</script>
 
 <style>
-  .projects-surface { background: transparent; }
-  .projects-surface::before { content: ""; pointer-events: none; position: absolute; inset: 8% auto auto -16rem; width: 34rem; height: 24rem; border-radius: 999px; opacity: .42; background: radial-gradient(circle, rgb(210 208 255 / .64), transparent 67%); filter: blur(12px); }
-  .projects-surface > div { position: relative; z-index: 1; }
-  .projects-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.4vw, 2.5rem); }
-  .project-card { min-width: 0; }
-  .project-visual { display: block; overflow: hidden; padding: clamp(.65rem, 1.2vw, 1rem); border-radius: 1rem; background: #e8edf0; transition: background .3s ease, transform .3s ease; }
-  .project-card:nth-child(2) .project-visual { background: #eae9f4; }
-  .project-card:nth-child(3) .project-visual { background: #e4eeeb; }
-  .project-visual:hover { transform: translateY(-4px); background: #dce6e8; }
-  .project-browser { display: flex; align-items: center; gap: .65rem; height: 2.25rem; padding: 0 .7rem; border-radius: .6rem .6rem 0 0; background: #fff; color: #63727b; }
-  .project-browser-dots { display: flex; gap: .25rem; }
-  .project-browser-dots i { width: .35rem; height: .35rem; border-radius: 50%; background: #c8d1d3; }
-  .project-browser-address { flex: 1; overflow: hidden; font-size: .65rem; font-weight: 500; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
-  .project-browser-icon { width: .85rem; height: .85rem; flex: none; }
-  .project-preview { display: block; position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 0 0 .6rem .6rem; background: #fff; }
-  .project-preview-strip { position: absolute; inset: 0 auto auto 0; width: 100%; height: 500%; object-fit: fill; }
-  .project-info { padding: 1.4rem .15rem 0; }
-  .project-type { color: var(--brand-strong); font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-  .project-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .55rem; }
-  .project-heading h3 { font-size: clamp(1.45rem, 2vw, 1.85rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.15; }
-  .project-link { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line-soft); border-radius: 50%; transition: background .2s ease, color .2s ease, border-color .2s ease; }
-  .project-link svg { width: 1.1rem; height: 1.1rem; }
-  .project-link:hover { border-color: var(--text-main); background: var(--text-main); color: var(--surface-page); }
-  .project-visual:focus-visible, .project-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
-  .project-description { max-width: 23rem; margin-top: .35rem; color: var(--text-muted); font-size: .9rem; line-height: 1.65; }
-  .project-contribution { margin-top: 1.2rem; padding-top: .85rem; border-top: 1px solid var(--line-soft); color: var(--text-muted); font-size: .75rem; }
-  @media (max-width: 767px) { .projects-grid { grid-template-columns: 1fr; gap: 2.75rem; } .project-info { padding-top: 1.1rem; } }
-  @media (prefers-reduced-motion: reduce) { .project-visual { transition: none; } }
+  .story { position: relative; background: transparent; }
+  .story-stage { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 100svh; padding: clamp(5.5rem, 9svh, 7rem) 0 5.5rem; overflow: hidden; }
+  .story-stage > * { position: relative; z-index: 1; }
+
+  .story-top { display: flex; width: 100%; max-width: 80rem; padding-inline: 1.5rem; align-items: center; justify-content: space-between; gap: 1rem; }
+  .story-side { display: flex; flex: none; align-items: center; gap: 1rem; }
+  .story-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .82rem; font-weight: 600; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em; text-decoration-color: rgb(22 32 47 / .3); transition: text-decoration-color 200ms ease; }
+  .story-link:focus-visible { outline: 2px solid #2456c9; outline-offset: 3px; }
+  @media (hover: hover) { .story-link:hover { text-decoration-color: currentColor; } }
+  @media (max-width: 599px) { .story-top { flex-direction: column; align-items: flex-start; gap: .1rem; } .story-link { min-height: 36px; font-size: .76rem; } .story-count { display: none; } }
+  .story-heading { font-size: clamp(1.15rem, 1.9vw, 1.6rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.2; text-wrap: balance; }
+  .story-eyebrow { margin-top: .35rem; color: var(--text-muted); font-size: .9rem; }
+  .story-group { display: none; }
+  .story-count { flex: none; color: var(--text-muted); font-size: .8rem; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+  .story-count b { color: var(--text-main); font-weight: 600; }
+
+  .story-facts { display: none; }
+  .screen.wip { position: relative; display: grid; place-items: center; background: #101b33; }
+  .wip-grid { position: absolute; inset: 8%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4%; }
+  .wip-grid i { display: block; border: 1px solid rgb(243 242 238 / .16); border-radius: 12px; animation: mesa 3.6s ease-in-out calc(var(--i) * -.3s) infinite; }
+  .wip b { position: relative; padding: .6rem 1.2rem; border-radius: 999px; background: #a9cafa; color: #101b33; font-size: .95rem; }
+  @keyframes mesa { 50% { background: rgb(169 202 250 / .16); border-color: rgb(169 202 250 / .55); } }
+  @media (prefers-reduced-motion: reduce) { .wip-grid i { animation: none; } }
+  .story-titles, .story-infos { display: none; }
+  .story[data-story] .story-titles, .story[data-story] .story-infos { display: grid; }
+  .story-titles { margin-top: clamp(.8rem, 2.4svh, 1.8rem); text-align: center; }
+  .story-title { grid-area: 1 / 1; visibility: hidden; }
+  .story-title[data-active] { visibility: visible; }
+  .story-type { color: var(--text-muted); font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  .story-name { margin-top: .5rem; font-size: clamp(2.1rem, 5svh + 1.2rem, 4.6rem); font-weight: 600; letter-spacing: -.06em; line-height: .95; }
+
+  .gallery { display: flex; flex: 1; align-items: center; gap: 1.5rem; width: 100%; margin-top: 1.5rem; padding: 1rem 1.5rem 2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; list-style: none; }
+  .panel { flex: 0 0 min(46rem, 84vw); scroll-snap-align: center; }
+  .story[data-story] .gallery { position: relative; display: block; flex: 1; overflow: visible; padding: 0; margin-top: 0; perspective: 1800px; }
+  .story[data-story] .panel { position: absolute; top: 50%; left: 50%; width: var(--pw); will-change: transform, opacity; }
+  .story[data-story] { --pw: min(52rem, 76vw, calc((100svh - 33rem) * 1.6)); }
+
+  .window { display: block; padding: .5rem; border: 1px solid var(--line-soft); border-radius: 22px; background: #fff; box-shadow: 0 40px 70px -40px rgb(22 32 47 / .45); }
+  .bar { position: relative; display: flex; align-items: center; gap: .6rem; height: 2.4rem; padding: 0 .6rem; }
+  .lights { display: flex; gap: .3rem; }
+  .lights i { width: .55rem; height: .55rem; border-radius: 50%; background: #ff5f57; }
+  .lights i:nth-child(2) { background: #febc2e; }
+  .lights i:nth-child(3) { background: #28c840; }
+  .host { flex: 1; min-width: 0; overflow: hidden; padding: .28rem .6rem; border-radius: 8px; background: rgb(22 32 47 / .06); color: var(--text-muted); font-size: .72rem; font-weight: 500; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+  .load { position: absolute; left: .8rem; right: .8rem; bottom: -1px; height: 2px; border-radius: 2px; background: var(--text-main); transform: scaleX(0); transform-origin: left; opacity: 0; }
+  .win { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 14px; background: #eef1f7; box-shadow: inset 0 0 0 1px rgb(22 32 47 / .06); }
+  .screen { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .page { position: relative; }
+  .shot { display: block; width: 100%; height: auto; }
+  .film { position: absolute; left: 2.3%; top: 1.87%; width: 95.4%; height: 16.6%; border-radius: 2.5% / 4.6%; object-fit: cover; }
+  .strip { display: block; width: 100%; height: auto; will-change: transform; }
+  .panel-name { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .9rem .6rem 0; }
+  .panel-name b { font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; }
+  .panel-name small { color: var(--text-muted); font-size: .78rem; }
+  .story[data-story] .panel-name { display: none; }
+
+  .story-info { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; padding: clamp(.6rem, 2svh, 1.4rem) 1.5rem 0; }
+  .story-infos { text-align: center; }
+  .story-desc { grid-area: 1 / 1; max-width: 30rem; color: var(--text-muted); font-size: clamp(.9rem, 1.4svh + .5rem, 1.05rem); line-height: 1.6; visibility: hidden; }
+  .story-desc[data-active] { visibility: visible; }
+  .story-name { overflow: hidden; padding-bottom: .2em; margin-bottom: -.2em; }
+  .story-name :global(b) { display: inline-block; font-weight: inherit; white-space: nowrap; }
+  .story-name :global(i) { display: inline-block; font-style: normal; }
+  .story-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; list-style: none; }
+  .story-nav :is(a, span[data-story-link]) { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .9rem; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--text-muted); font-size: .78rem; font-weight: 500; transition: color .3s ease, background .3s ease, border-color .3s ease; }
+  .story-nav a svg { width: .8rem; height: .8rem; }
+  .story-nav [data-story-link][data-active] { border-color: var(--text-main); background: var(--text-main); color: #fff; }
+  .story-nav a:hover { border-color: var(--brand-strong); color: var(--brand-strong); }
+  .story-nav a[data-active]:hover { color: #fff; }
+  .story-nav a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+  /* La entrada la dirige GSAP; aquí solo la máscara de cada palabra. */
+  .word { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; vertical-align: bottom; }
+  .word > span { display: inline-block; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    /* Evita ver la portada sin preparar un instante; si el script falla, aparece sola. */
+    .story:not([data-story]) .story-stage { animation: appear .01s linear 1.5s both; }
+  }
+  @keyframes appear { from { opacity: 0; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (min-width: 768px) and (max-height: 860px) { .story-stage { padding-bottom: 2rem; } }
+  /* Portátiles con la ventana baja: se compacta el texto para no encoger la captura. */
+  @media (min-width: 768px) and (max-height: 740px) {
+    .story-stage { padding: 4.75rem 0 1rem; }
+    .story-titles { margin-top: .25rem; }
+    .story-name { margin-top: .25rem; font-size: 2.1rem; }
+    .story[data-story] { --pw: min(52rem, 76vw, calc((100svh - 27rem) * 1.6)); }
+  }
+  /* Con el recorrido activo solo se muestra el proyecto que está al centro. */
+  .story[data-story] .story-nav li:not(:has([data-active])) { display: none; }
+  .story[data-story] .story-nav [data-story-link] { min-height: 44px; padding-inline: 1.3rem; font-size: .88rem; }
+  /* Escritorio: la baraja de sitios va a la izquierda; el texto y el índice, a la derecha, lejos del logo. */
+  @media (min-width: 900px) {
+    /* El bloque entero va centrado en alto: la baraja mide lo mismo que la columna de texto. */
+    .story[data-story] .story-stage { --col: clamp(15rem, 20vw, 22rem); --gap: clamp(1.25rem, 2.4vw, 3rem); --cw: min((min(100vw - 4.5rem, 112rem) - var(--col) - var(--gap)) * .9, 86rem, (100svh - 15rem) * 1.58); display: grid; grid-template-columns: minmax(0, 1fr) var(--col); grid-template-rows: .3fr auto auto auto auto auto auto 1fr; grid-template-areas: ". ." "deck head" "deck title" "deck desc" "deck nav" "deck side" "facts ." ". ."; column-gap: var(--gap); align-items: start; height: 100svh; min-height: 38rem; padding: 5.25rem max(1.75rem, calc((100% - 112rem) / 2)) 1rem; }
+    .story[data-story] .story-facts { grid-area: facts; display: grid; align-self: center; width: 90%; margin-top: 1rem; }
+    .story-facts ul { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; list-style: none; visibility: hidden; }
+    .story-facts ul[data-active] { visibility: visible; }
+    .story-facts li { padding-top: .7rem; border-top: 2px solid var(--text-main); font-size: .85rem; font-weight: 500; line-height: 1.45; }
+    .story[data-story] :is(.story-top, .story-info) { display: contents; }
+    .story[data-story] .story-top > div:first-child { grid-area: head; position: relative; z-index: 1; }
+    .story[data-story] .story-side { grid-area: side; position: relative; z-index: 2; flex-wrap: wrap; align-self: start; gap: 0 1.5rem; margin-top: 1rem; }
+    .story[data-story] .story-link { min-height: clamp(1.9rem, 4svh, 2.4rem); }
+    .story[data-story] .story-count { display: none; }
+    .story[data-story] .story-group { display: block; margin: clamp(.4rem, 1.4svh, 1rem) 0 .2rem; color: var(--text-muted); font-size: .75rem; font-weight: 600; }
+    .story[data-story] .story-titles { grid-area: title; margin: clamp(1.25rem, 3.5svh, 2.5rem) 0 0; text-align: left; }
+    .story[data-story] .story-name { display: flex; align-items: flex-end; min-height: 3.6rem; font-size: clamp(2rem, 2.75vw, 3.4rem); line-height: 1.05; white-space: nowrap; column-gap: .22em; }
+    .story[data-story] .story-name[data-long] { font-size: clamp(1.4rem, 1.7vw, 1.85rem); }
+    .story[data-story] .story-infos { grid-area: desc; position: relative; z-index: 1; margin-top: .75rem; text-align: left; }
+    .story[data-story] .story-nav { grid-area: nav; position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 15rem); justify-content: start; gap: 0; margin-top: clamp(.5rem, 2svh, 1.5rem); }
+    .story[data-story] .story-nav li:not(:has([data-active])) { display: list-item; }
+    .story[data-story] .story-nav [data-story-link] { display: flex; width: 100%; min-height: clamp(1.8rem, 4.2svh, 2.6rem); padding: 0; border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0; background: transparent; color: var(--text-muted); font-size: .9rem; }
+    .story[data-story] .story-nav [data-story-link] svg { margin-left: auto; width: .8rem; height: .8rem; }
+    .story[data-story] .story-nav [data-story-link][data-active] { border-bottom-color: var(--text-main); background: transparent; color: var(--text-main); font-weight: 700; }
+    @media (hover: hover) { .story[data-story] .story-nav a[data-story-link]:not([data-active]):hover { color: var(--brand-strong); } }
+    .story[data-story] .gallery { grid-area: deck; align-self: stretch; height: 100%; }
+    .story[data-story] .panel { left: 45%; width: var(--cw); }
+    /* La fila mide al menos lo que la tarjeta: así los detalles de abajo nunca quedan tapados. */
+    .story[data-story] .gallery { min-height: calc((var(--cw) - 1.1rem) * .625 + 3.5rem); }
+  }
+  /* Pantallas altas: letra e índice crecen con la ventana. */
+  @media (min-width: 900px) and (min-height: 1000px) {
+    .story-heading { font-size: 2rem; }
+    .story-eyebrow, .story[data-story] .story-desc { font-size: 1.15rem; }
+    .story[data-story] .story-nav [data-story-link] { min-height: 3.2rem; font-size: 1.05rem; }
+    .story[data-story] .story-group { margin-top: 1.4rem; font-size: .85rem; }
+    .story[data-story] .story-facts { margin-top: 1.75rem; }
+    .story-facts ul { counter-reset: dato; }
+    .story-facts li { padding-top: 1.25rem; font-size: 1.35rem; letter-spacing: -.02em; line-height: 1.35; counter-increment: dato; }
+    .story-facts li::before { content: counter(dato, decimal-leading-zero); display: block; margin-bottom: .6rem; color: var(--abrigo); font-size: 1rem; font-weight: 700; }
+    .story[data-story] .story-name { font-size: clamp(2.4rem, 3.1vw, 3.8rem); }
+    .story[data-story] .story-name[data-long] { font-size: clamp(1.5rem, 1.8vw, 2.1rem); }
+  }
+  @media (prefers-reduced-motion: reduce) { .story-nav a, .story-link { transition: none; } }
 </style>

@@ -1,15 +1,17 @@
 ---
 import About from "../components/sections/About.astro";
-import Hero from "../components/sections/Hero.astro";
+import Seguimiento from "../components/sections/Seguimiento.astro";
+import Closing from "../components/sections/Closing.astro";
+// import Hero from "../components/sections/Hero.astro";
 import Projects from "../components/sections/Projects.astro";
 import MainLayout from "../layouts/MainLayout.astro";
 export const prerender = true;
 ---
 
 <MainLayout page="home">
-  <div class="bg-[var(--surface-page)]">
-    <Hero />
-  </div>
   <Projects />
   <About />
+  {/* Portada "Desarrollo software" desactivada por ahora (sin borrar Hero.astro). */}
+  <Seguimiento />
+  <Closing />
 </MainLayout>

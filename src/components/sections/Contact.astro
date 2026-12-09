@@ -7,6 +7,8 @@ const locale = (Astro.currentLocale ?? "es") as Locale;
 const t = getMessages(locale).contact;
 const whatsappUrl = "https://wa.me/50660058595";
 const homeUrl = getRelativeLocaleUrl(locale);
+const privacy = getMessages(locale).privacy;
+const privacyUrl = getRelativeLocaleUrl(locale, locale === "es" ? "privacidad" : "privacy");
 ---
 
 <section data-contact class="contact-surface relative overflow-hidden px-5 pb-20 pt-28 sm:px-6 lg:px-10 lg:pb-28 lg:pt-36">
@@ -25,11 +27,12 @@ const homeUrl = getRelativeLocaleUrl(locale);
           <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.05 4.91A9.82 9.82 0 0 0 12.03 2C6.62 2 2.2 6.4 2.2 11.82c0 1.73.45 3.42 1.3 4.9L2 22l5.44-1.42a9.82 9.82 0 0 0 4.58 1.16h.01c5.41 0 9.82-4.4 9.82-9.82A9.75 9.75 0 0 0 19.05 4.91Zm-7.02 15.18h-.01a8.1 8.1 0 0 1-4.12-1.12l-.3-.18-3.23.84.86-3.15-.2-.32a8.14 8.14 0 0 1-1.25-4.33c0-4.49 3.67-8.15 8.17-8.15 2.18 0 4.22.84 5.76 2.39a8.08 8.08 0 0 1 2.38 5.77c0 4.49-3.67 8.15-8.16 8.15Zm4.47-6.11c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.23-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.03-.38-1.95-1.21-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.31-.02-.43-.06-.12-.54-1.3-.74-1.78-.2-.48-.4-.41-.54-.42h-.46c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2 0 1.18.86 2.33.98 2.49.12.16 1.7 2.6 4.12 3.65.58.25 1.03.4 1.38.51.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" /></svg>
         </div>
         <p class="mt-8 text-xs font-semibold uppercase tracking-[.18em] text-[var(--brand)]">{t.channelEyebrow}</p>
-        <a href={whatsappUrl} target="_blank" rel="noreferrer" class="group mt-3 inline-flex items-center gap-2 text-xl font-semibold tracking-[-.035em] text-[var(--text-main)] transition-colors hover:text-[#128C7E]">
-          +506 6005 8595
-          <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </a>
+        <p class="mt-3 text-xl font-semibold tracking-[-.035em] text-[var(--text-main)]">+506 6005 8595</p>
         <p class="mt-3 max-w-sm text-sm leading-6 text-[var(--text-muted)]">{t.channelDescription}</p>
+        <a href={whatsappUrl} target="_blank" rel="noreferrer" class="contact-whatsapp">
+          <span>{t.whatsappCta}</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
 
         <dl class="mt-8 grid gap-5 border-t border-[var(--text-main)]/10 pt-6 text-sm leading-6">
           <div>
@@ -85,6 +88,7 @@ const homeUrl = getRelativeLocaleUrl(locale);
               </button>
               <p data-contact-status class="min-h-5 max-w-[22rem] text-sm leading-5 text-[var(--text-muted)] sm:text-right" role="status" aria-live="polite"></p>
             </div>
+            <p class="text-xs leading-5 text-[var(--text-muted)]">{privacy.formNotice} <a href={privacyUrl} class="underline underline-offset-2">{privacy.formNoticeLink}</a>.</p>
           </form>
         </div>
       </div>
@@ -138,6 +142,13 @@ const homeUrl = getRelativeLocaleUrl(locale);
 </script>
 
 <style>
+  .contact-whatsapp { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 48px; max-width: 100%; margin-top: 1.25rem; padding: .75rem 1.1rem; border-radius: 999px; background: linear-gradient(110deg, #172f59, #315c9c, #172f59); background-size: 200% 100%; animation: whatsapp-light 7s ease-in-out infinite alternate; color: #fff; font-size: .875rem; font-weight: 650; line-height: 1.25; transition: filter 180ms ease, transform 180ms ease; }
+  @keyframes whatsapp-light { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+  .contact-whatsapp svg { width: 1rem; height: 1rem; flex: none; }
+  .contact-brief .contact-whatsapp:focus-visible { outline: 3px solid #315c9c; outline-offset: 4px; }
+  .contact-whatsapp:active { transform: scale(.98); }
+  @media (hover: hover) and (pointer: fine) { .contact-whatsapp:hover { filter: brightness(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .contact-whatsapp { transition: none; animation: none; } .contact-whatsapp:active { transform: none; } }
   .contact-surface {
     background:
       radial-gradient(circle at 88% 14%, color-mix(in srgb, var(--glow-sky) 76%, transparent), transparent 28%),

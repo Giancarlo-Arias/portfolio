@@ -1,0 +1,9 @@
+---
+import ProjectsDetail from "../components/sections/ProjectsDetail.astro";
+import MainLayout from "../layouts/MainLayout.astro";
+export const prerender = true;
+---
+
+<MainLayout page="projects">
+  <ProjectsDetail />
+</MainLayout>

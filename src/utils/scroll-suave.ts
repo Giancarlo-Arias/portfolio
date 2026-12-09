@@ -3,8 +3,8 @@
  * de forma gradual en lugar de saltar. No toca el tacto, el teclado ni la barra lateral,
  * y se desactiva con movimiento reducido.
  */
-const AVANCE = .7; // Fracción del giro de la rueda que se recorre.
-const SUAVIDAD = 4; // Cuanto menor, más larga la inercia.
+const AVANCE = 1; // Fracción del giro de la rueda que se recorre.
+const SUAVIDAD = 12; // Cuanto menor, más larga la inercia.
 
 const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
 let destino = 0;
@@ -49,6 +49,8 @@ const tieneDesplazamientoPropio = (origen: EventTarget | null, delta: number) =>
 window.addEventListener("wheel", (event) => {
   if (movimientoReducido.matches || event.defaultPrevented || event.ctrlKey) return;
   if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  // El panel táctil ya trae su propia inercia (pasos pequeños): suavizarlo encima lo traba.
+  if (!cuadro && event.deltaMode === 0 && Math.abs(event.deltaY) < 50) return;
   // La intro y el menú bloquean el desplazamiento de la página.
   if (document.body.style.overflow === "hidden" || document.documentElement.dataset.intro === "play") return;
   if (tieneDesplazamientoPropio(event.target, event.deltaY)) return;

@@ -1,0 +1,29 @@
+---
+import { getMessages } from "../../i18n";
+import type { Locale } from "../../i18n/types";
+
+const locale = (Astro.currentLocale ?? "es") as Locale;
+const t = getMessages(locale).privacy;
+---
+
+<article class="privacy">
+  <h1>{t.heading}</h1>
+  <p class="updated">{t.updated}</p>
+  <p class="intro">{t.intro}</p>
+  {t.sections.map((section) => (
+    <section>
+      <h2>{section.title}</h2>
+      <p>{section.body}</p>
+    </section>
+  ))}
+</article>
+
+<style>
+  .privacy { max-width: 44rem; margin-inline: auto; padding: 8rem 1.5rem 4rem; }
+  h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 600; letter-spacing: -.05em; line-height: 1; }
+  .updated { margin-top: .8rem; color: var(--text-muted); font-size: .85rem; }
+  .intro { margin-top: 1.5rem; font-size: 1.15rem; line-height: 1.7; }
+  section { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--line-soft); }
+  h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.02em; }
+  section p { margin-top: .6rem; color: var(--text-muted); line-height: 1.75; }
+</style>

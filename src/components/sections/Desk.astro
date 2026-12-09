@@ -1,0 +1,74 @@
+﻿---
+import { getMessages } from "../../i18n";
+import { pageUrl } from "../../i18n/routes";
+import type { Locale } from "../../i18n/types";
+import jimny from "../../assets/video/suzuki-jimny.mp4";
+import alpha from "../../assets/video/taller-alpha.mp4";
+import pos from "../../assets/video/pos-restaurantes.mp4";
+import posmovi from "../../assets/images/posmovi-site.webp";
+
+interface Props { locale?: Locale }
+const locale = Astro.props.locale ?? (Astro.currentLocale === "en" ? "en" : "es");
+const messages = getMessages(locale);
+const t = messages.desk;
+const projects = [
+  { name: "Suzuki Jimny", url: "https://jimny-web.vercel.app/", media: jimny, type: "video", note: t.conceptNote, crop: "wide" },
+  { name: "Taller Alpha", url: "https://talleralpha.com/", media: alpha, type: "video", note: "", crop: "normal" },
+  { name: "POS Restaurantes", url: "https://posrestaurantes.com/", media: pos, type: "video", note: "", crop: "normal" },
+  { name: "Posmovi", url: "https://posmovi.com/", media: posmovi.src, type: "image", note: "", crop: "tall" },
+];
+const views = [["desk", t.viewDesk], ["projects", t.viewProjects], ["about", t.viewAbout], ["contact", t.viewContact]];
+---
+<section class="desk" data-desk data-name={messages.home.heroHeading} data-role={messages.home.heroEyebrow} data-works={t.viewProjects} data-about={t.viewAbout} data-contact={t.viewContact} data-card={t.card} data-sign-one={t.signOne} data-sign-two={t.signTwo}>
+  <canvas aria-hidden="true"></canvas>
+  <p class="tip" data-tip aria-hidden="true" hidden></p>
+  <div class="heading"><h1>{t.heading}</h1><p>{t.hint}</p></div>
+  <p class="loading" data-loading role="status">{t.loading}</p>
+  <div class="fallback" data-fallback hidden>
+    <p>{t.unavailable}</p>
+    <ul>{projects.map((project) => <li><a href={project.url} target="_blank" rel="noopener noreferrer">{project.name}</a></li>)}</ul>
+  </div>
+  <div hidden>
+    {projects.map((project) => <span data-desk-project data-name={project.name} data-url={project.url} data-media={project.media} data-type={project.type} data-note={project.note} data-crop={project.crop}></span>)}
+  </div>
+  <div class="bottom" data-controls hidden>
+    <div class="panel" data-desk-panel="projects" hidden aria-live="polite" aria-atomic="true">
+      <div><strong data-project-name></strong><p data-project-note></p></div>
+      <div class="actions"><button type="button" data-previous aria-label={t.previous}>←</button><button type="button" data-next aria-label={t.next}>→</button><a data-open target="_blank" rel="noopener noreferrer">{t.open} ↗</a></div>
+    </div>
+    <div class="panel" data-desk-panel="about" hidden><p>{messages.home.aboutParagraphOne}</p></div>
+    <div class="panel" data-desk-panel="contact" hidden><p>{t.contactText}</p><div class="actions"><a href={pageUrl(locale, "contact")}>{t.viewContact}</a><a href="https://wa.me/50660058595" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div></div>
+    <nav aria-label={t.heading} class="bar">
+      {views.map(([id, label]) => <button type="button" data-view={id} aria-pressed={id === "desk" ? "true" : "false"}>{label}</button>)}
+      <a href={pageUrl(locale, "home")}>{t.lite} ↗</a>
+    </nav>
+  </div>
+  <noscript><div class="fallback"><p>{t.unavailable}</p><ul>{projects.map((project) => <li><a href={project.url} target="_blank" rel="noopener noreferrer">{project.name}</a></li>)}</ul></div></noscript>
+</section>
+<script>import "../../utils/desk-scene";</script>
+<style>
+  .desk { position:relative; height:100svh; min-height:36rem; overflow:hidden; background:#101722; color:#f9f1e6; }
+  /* El título solo acompaña la vista general; al acercarse no tapa nada. */
+  .heading { transition: opacity 250ms ease; }
+  .desk:has([data-view="desk"][aria-pressed="false"]) .heading { opacity:0; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; }
+  /* El nombre ya está en la cabecera: aquí solo queda una pista discreta sobre la barra. */
+  .heading { position:absolute; z-index:1; left:0; right:0; top:2rem; text-align:center; pointer-events:none; text-shadow:0 2px 10px #000, 0 0 4px #000; }
+  h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .heading p { margin:0; color:#efe6da; font-size:.82rem; }
+  .tip { position:absolute; top:0; left:0; margin:0; padding:.35rem .75rem; border-radius:999px; background:#f9f1e6; color:#161b26; font-size:.8rem; font-weight:700; pointer-events:none; white-space:nowrap; }
+  .tip[hidden] { display:none; }
+  .loading { position:absolute; inset:45% 0 auto; text-align:center; }
+  .bottom { position:absolute; bottom:1rem; left:50%; transform:translateX(-50%); width:min(95%, 58rem); display:grid; justify-items:center; gap:.6rem; }
+  .bottom[hidden], .panel[hidden], .fallback[hidden] { display:none; }
+  .panel, .bar, .fallback { background:rgba(18,23,31,.91); border:1px solid #ffffff30; box-shadow:0 8px 32px #0006; border-radius:1rem; backdrop-filter:blur(16px); }
+  .panel { width:min(100%, 34rem); padding:.8rem 1rem; display:flex; justify-content:space-between; align-items:center; gap:.7rem; font-size:.88rem; }
+  .panel p { margin:.2rem 0; line-height:1.4; } .panel strong { font-size:1rem; }
+  .actions, .bar { display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; } .bar { justify-content:center; padding:.35rem; }
+  button, .bar a, .actions a { color:inherit; font:inherit; border:0; border-radius:.7rem; padding:.6rem .8rem; background:transparent; cursor:pointer; text-decoration:none; }
+  button[aria-pressed="true"], .actions a { background:#e6bc83; color:#211b18; } button:hover, .bar a:hover { background:#ffffff24; } button[aria-pressed="true"]:hover { background:#f1c998; }
+  :is(button,a):focus-visible { outline:2px solid #ffd297; outline-offset:2px; }
+  .fallback { position:absolute; top:12rem; left:50%; transform:translateX(-50%); width:min(90%,32rem); padding:1.2rem; } .fallback a { color:#ffdbad; }
+  @media (max-width:900px) { .heading { top:auto; bottom:7.4rem; padding:0 1rem; } }
+  @media (max-width:600px) { .bottom { bottom:.5rem; } .bar { gap:0; } button,.bar a,.actions a { padding:.55rem .6rem; font-size:.78rem; } .panel { font-size:.78rem; padding:.65rem; } }
+</style>

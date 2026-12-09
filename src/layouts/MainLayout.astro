@@ -5,6 +5,7 @@ import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { getMessages } from "../i18n";
 import type { Locale, PageId } from "../i18n/types";
+import { isIndexable, pageUrl } from "../i18n/routes";
 
 interface Props {
   page: PageId;
@@ -16,7 +17,10 @@ const messages = getMessages(locale);
 const pageContent = messages[page];
 const pageTitle = `${pageContent.title} | ${messages.site.name}`;
 const pageDescription = pageContent.description;
-const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const indexable = isIndexable(page);
+const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : null);
+const canonicalUrl = indexable ? absolute(pageUrl(locale, page)) : null;
+const socialImage = absolute("/og.png?v=2");
 const currentPath = Astro.url.pathname;
 ---
 
@@ -27,20 +31,37 @@ const currentPath = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
+    {!indexable && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <meta name="theme-color" content="#faf8f2" />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {canonicalUrl && <link rel="alternate" hreflang="es" href={absolute(pageUrl("es", page))} />}
+    {canonicalUrl && <link rel="alternate" hreflang="en" href={absolute(pageUrl("en", page))} />}
+    {canonicalUrl && <link rel="alternate" hreflang="x-default" href={absolute(pageUrl("es", page))} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={messages.site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:locale" content={locale === "es" ? "es_CR" : "en_US"} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <ClientRouter />
-    <script is:inline>
-      window.__portfolioInitialPath ??= window.location.pathname;
-    </script>
 </head>
 <body class="min-h-screen overflow-x-hidden bg-[var(--surface-page)] text-[var(--text-main)] antialiased">
+    <a class="skip-link" href="#main-content">{messages.navigation.skipToContent}</a>
     <Navbar currentPath={currentPath} locale={locale} page={page} />
-    <main id="main-content" class="relative z-10">
+    <main id="main-content" tabindex="-1" class="relative z-10 outline-none">
       <slot />
     </main>
-    <Footer locale={locale} />
+    <Footer locale={locale} page={page} />
     <script>
       import "../utils/scroll-suave";
+      import "../utils/pie-revelado";
     </script>
 </body>
 </html>

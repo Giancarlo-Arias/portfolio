@@ -1,8 +1,24 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Playfair Display Local";
+  src: url("../assets/fonts/playfair-display/PlayfairDisplay-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope Local";
+  src: url("../assets/fonts/manrope/Manrope-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 @theme {
-  --color-ink: #16202f;
-  --color-ink-soft: #566172;
+  --color-ink: #17181c;
+  --color-ink-soft: #5c5e66;
   --color-paper: #ffffff;
   --color-mist: #eef2f8;
   --color-lilac: #ecebff;
@@ -13,19 +29,19 @@
 }
 
 :root {
-  --abrigo: #2f7a68;
-  --abrigo-claro: #8fd9bd;
-  --abrigo-oscuro: #0f2b24;
-  --abrigo-profundo: #0a1f1a;
-  --abrigo-crema: #eef1ef;
+  --abrigo: #2f5fd0;
+  --abrigo-claro: #a9cafa;
+  --abrigo-oscuro: #142443;
+  --abrigo-profundo: #101b33;
+  --abrigo-crema: #eef3ff;
   --surface-page: #ffffff;
   --surface-hero: #f5f7fb;
   --surface-work: #ffffff;
   --surface-profile: #ffffff;
   --surface-footer: #ffffff;
-  --text-main: #16202f;
-  --text-muted: #566172;
-  --line-soft: rgb(22 32 47 / 13%);
+  --text-main: #17181c;
+  --text-muted: #5c5e66;
+  --line-soft: rgb(23 24 28 / 13%);
   --brand: #2a718f;
   --brand-strong: #1c566f;
   --glow-mint: #d5efdf;
@@ -34,3 +50,6 @@
 }
 
 html { background: var(--surface-page); scrollbar-gutter: stable; }
+
+.skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 60; padding: .6rem 1rem; border-radius: 999px; background: var(--text-main); color: #fff; font-size: .85rem; font-weight: 600; transform: translateY(-200%); }
+.skip-link:focus-visible { transform: none; }
